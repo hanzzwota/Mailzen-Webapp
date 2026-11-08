@@ -1,0 +1,30 @@
+/* MailZen admin extras — built on admin.css tokens */
+.mz-gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#08090c;color:#9aa2ad;font:600 13px 'DM Sans',sans-serif;text-align:center;padding:24px}
+.mz-gate-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#f5f7fa,#737d8c 45%,#252a33);animation:mz-pulse 1.2s ease-in-out infinite}
+.mz-gate a{color:#dce3ec}
+.review-modal{max-height:90vh;overflow:auto;width:min(100%,620px)}
+.settings-card.wide{grid-column:1/-1}
+.recap-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.recap-stats div{border:1px solid #ffffff14;border-radius:12px;padding:10px;text-align:center;font-size:12px;font-weight:800;background:#0d1117}
+.recap-stats strong{display:block;font-size:18px;margin-bottom:2px}
+.mz-bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:12px}
+.mz-bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:10px;color:#9aa2ad}
+.mz-bars .bar i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#bdd4e8,#4f6f8a);min-height:3px;transition:height .3s}
+.mz-bars .bar b{color:#e5eaf0;font-size:11px}
+.ann-item{border:1px solid #ffffff14;border-radius:14px;padding:12px;margin-bottom:10px;background:#0d1117}
+.ann-item .ann-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ann-item input,.ann-item textarea{width:100%;border:1px solid #fff2;border-radius:10px;background:#0a0e13;color:inherit;padding:10px;margin-top:8px;font:inherit}
+.ann-item textarea{min-height:70px;resize:vertical}
+.gmail-check,.mz-check{width:20px;height:20px;accent-color:#bdd4e8;flex:none}
+.user-group summary{cursor:pointer}
+.mz-kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px;margin:6px 0 14px}
+.mz-kv dt{color:#9aa2ad}.mz-kv dd{margin:0;word-break:break-all}
+.mz-tx{max-height:260px;overflow:auto;border:1px solid #ffffff12;border-radius:12px;padding:0 12px}
+.mz-modal-field{display:grid;gap:6px;margin:10px 0}
+.mz-modal-field label{font-size:11px;color:#adb7c4;font-weight:700}
+.mz-modal-field input,.mz-modal-field select,.mz-modal-field textarea{width:100%;border:1px solid #fff2;border-radius:12px;background:#0a0e13;color:#eef2f6;padding:11px 12px;font:inherit;min-height:44px}
+.danger-btn{border:1px solid #713f48;background:#3b2025;color:#f1c3c8;border-radius:12px;padding:10px 14px;font-weight:800;min-height:44px;cursor:pointer}
+.small-action,.approve-selected,.reject-selected,.side-link,.top-btn,.ghost-btn,.primary,.secondary,.quick-action{min-height:40px}
+.switch[aria-busy="true"]{opacity:.6}
+.mz-skel-row td{padding:10px}
+.card-head{flex-wrap:wrap;gap:10px}.card-head .action-row{flex-wrap:wrap}

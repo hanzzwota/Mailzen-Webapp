@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="theme-color" content="#08090c">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Admin — MailZen</title>
+<meta name="description" content="Panel admin MailZen: kelola setoran, penarikan, user, dan pengaturan sistem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/admin.css">
+<link rel="stylesheet" href="/assets/css/mailzen-shared.css">
+<link rel="stylesheet" href="/assets/css/admin-extra.css">
+</head>
+<body class="mz-booting">
+<div class="mz-gate" id="mz-gate" role="status" aria-live="polite"><div class="mz-gate-mark"></div><span id="mz-gate-text">Memeriksa akses admin…</span></div>
+<div class="admin-shell" id="admin-shell" hidden>
+<header class="topbar"><div class="brand"><div class="brand-mark"><img alt="MailZen" src="https://files.catbox.moe/x9jx7c.jpeg"/></div><div><strong>MAILZEN ADMIN</strong><small>Control center · Obsidian workspace</small></div></div><div class="top-actions"><div class="admin-chip"><i class="online-dot"></i> <span id="admin-email">Administrator</span></div><button class="top-btn" type="button" data-act="user-mode"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12h18M13 6l6 6-6 6"></path></svg><span>Mode User</span></button><button class="top-btn" type="button" data-act="logout"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"></path></svg><span>Keluar</span></button></div></header>
+<div class="layout">
+<aside class="sidebar"><div class="nav-label">Workspace</div><button class="side-link active" data-view="overview" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="7" rx="1" width="7" x="3" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="3"></rect><rect height="7" rx="1" width="7" x="3" y="14"></rect><rect height="7" rx="1" width="7" x="14" y="14"></rect></svg><span>Overview</span></button><button class="side-link" data-view="deposits" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg><span>Setoran Email</span></button><button class="side-link" data-view="withdrawals" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"></path></svg><span>Penarikan</span></button><button class="side-link" data-view="users" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M16 14a6 6 0 0 1 5 6"></path></svg><span>Data User</span></button><div class="nav-label">Configuration</div><button class="side-link" data-view="settings" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg><span>System Settings</span></button></aside>
+<main class="main">
+
+<section class="view active" id="overview">
+<div class="page-head"><div><div class="eyebrow">Control center</div><h1>Overview operasional</h1><p>Data real-time dari database. Perhitungan harian mengikuti tanggal WIB.</p></div><div class="overview-controls"><span class="muted" id="last-sync">Belum sinkron</span><button class="ghost-btn" type="button" data-act="refresh">↻ Refresh data</button></div></div>
+<div class="stats-grid" id="stats-grid"></div>
+<div class="grid-2">
+<article class="card"><div class="card-head"><div><div class="card-title">Antrean setoran pending</div><p class="card-sub">Per user, terlama di atas.</p></div><button class="link-btn" type="button" data-view-link="deposits">Kelola setoran →</button></div><div id="ov-queue"></div></article>
+<article class="card"><div class="card-head"><div><div class="card-title">Aktivitas admin</div><p class="card-sub">Audit log 15 tindakan terakhir.</p></div></div><div id="ov-activity"></div></article>
+</div>
+<div class="grid-2">
+<article class="card"><div class="card-head"><div><div class="card-title">Statistik transaksi 7 hari</div><p class="card-sub">Email masuk per hari (WIB).</p></div></div><div id="ov-chart" class="mz-bars"></div></article>
+<article class="card"><div class="card-head"><div><div class="card-title">Aksi cepat</div><p class="card-sub">Shortcut pengelolaan.</p></div></div><div class="quick-actions"><button class="quick-action" type="button" data-view-link="deposits"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg><span>Review setoran</span></button><button class="quick-action" type="button" data-view-link="withdrawals"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"></path></svg><span>Penarikan</span></button><button class="quick-action" type="button" data-view-link="settings"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg><span>Pengaturan</span></button></div></article>
+</div>
+</section>
+
+<section class="view" id="deposits">
+<div class="page-head"><div><div class="eyebrow">Operations</div><h1>Setoran Email</h1><p>Review per email. Setiap kiriman adalah transaksi terpisah (ID TRX).</p></div></div>
+<div class="toolbar"><div class="search"><span class="search-icon">⌕</span><input id="dep-search" placeholder="Cari email, nama/email user, atau ID transaksi..." aria-label="Cari setoran"/></div><label class="date-control inline">Tanggal <input type="date" id="dep-date" aria-label="Filter tanggal WIB"/></label><div class="tabs" id="dep-tabs"><button class="tab active" type="button" data-status="all">Semua</button><button class="tab" type="button" data-status="pending">Pending</button><button class="tab" type="button" data-status="approved">Diterima</button><button class="tab" type="button" data-status="rejected">Ditolak</button></div></div>
+
+<div class="grid-2">
+<article class="card"><div class="card-head"><div><div class="card-title">Bulk action</div><p class="card-sub">Tempel daftar email (pisah baris/koma). Hanya email berstatus pending yang diproses.</p></div></div>
+<div class="field"><label for="bulk-emails">Daftar email</label><textarea id="bulk-emails" placeholder="email1@gmail.com&#10;email2@gmail.com"></textarea></div>
+<div class="field"><label for="bulk-reason-type">Alasan tolak</label><select id="bulk-reason-type"><option>Unregist</option><option>Error</option><option>Disable</option><option>Captcha</option><option value="Lainnya">Alasan lain…</option></select></div>
+<div class="field"><label for="bulk-reason">Detail alasan (wajib jika "Alasan lain")</label><input id="bulk-reason" maxlength="200"/></div>
+<div class="review-actions"><button class="approve-selected" type="button" data-act="bulk-approve">Bulk setuju</button><button class="reject-selected" type="button" data-act="bulk-reject">Bulk tolak</button></div>
+<p class="muted" id="bulk-status" aria-live="polite"></p>
+</article>
+<article class="card"><div class="card-head"><div><div class="card-title">Rekap harian (WIB)</div><p class="card-sub">Ringkasan email per tanggal.</p></div><div class="action-row"><button class="small-action" type="button" data-recap="today">Hari ini</button><button class="small-action" type="button" data-recap="yesterday">Kemarin</button><input class="control-input" type="date" id="recap-date" aria-label="Tanggal rekap"/></div></div>
+<div id="recap-stats" class="recap-stats"></div>
+<div class="field"><label for="recap-pending">Email pending</label><textarea id="recap-pending" readonly></textarea></div>
+<div class="field"><label for="recap-accepted">Email diterima</label><textarea id="recap-accepted" readonly></textarea></div>
+<div class="review-actions"><button class="small-action" type="button" data-act="recap-copy" data-which="pending">Salin pending</button><button class="small-action" type="button" data-act="recap-copy" data-which="accepted">Salin diterima</button><button class="small-action" type="button" data-act="recap-export">Export TXT</button></div>
+</article>
+</div>
+
+<div class="global-export-actions"><span>Hasil filter:</span><button class="small-action" type="button" data-export="approved" data-format="txt">Export TXT disetujui</button><button class="small-action" type="button" data-export="approved" data-format="csv">Export CSV disetujui</button><button class="small-action" type="button" data-export="rejected" data-format="txt">Export TXT ditolak</button><button class="small-action" type="button" data-export="rejected" data-format="csv">Export CSV ditolak</button></div>
+<div class="group-head"><span>User / transaksi</span><span>Daftar email yang disetor</span><span>Status</span><span>Aksi</span></div>
+<div class="user-groups" id="dep-groups"></div>
+</section>
+
+<section class="view" id="withdrawals">
+<div class="page-head"><div><div class="eyebrow">Payout desk</div><h1>Penarikan Saldo</h1><p>Saldo user sudah direservasi saat pengajuan. Tolak = refund otomatis.</p></div></div>
+<div class="toolbar"><div class="search"><span class="search-icon">⌕</span><input id="wd-search" placeholder="Cari ID, user, wallet, atau nomor..." aria-label="Cari penarikan"/></div><select class="control-select" id="wd-filter" aria-label="Filter status"><option value="all">Semua status</option><option value="pending">Pending</option><option value="approved">Selesai</option><option value="rejected">Ditolak</option></select></div>
+<div class="table-card"><div class="table-scroll"><table class="data-table"><thead><tr><th>User</th><th>E-wallet &amp; nomor</th><th>Nominal</th><th>Biaya admin</th><th>Total transfer</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="wd-body"></tbody></table></div></div>
+</section>
+
+<section class="view" id="users">
+<div class="page-head"><div><div class="eyebrow">Accounts</div><h1>Data User</h1><p>Kelola saldo, status akun, dan riwayat transaksi per user.</p></div></div>
+<div class="toolbar"><div class="search"><span class="search-icon">⌕</span><input id="us-search" placeholder="Cari nama, email, atau UID..." aria-label="Cari user"/></div><select class="control-select" id="us-filter" aria-label="Filter akun"><option value="all">Semua akun</option><option value="active">Aktif</option><option value="blocked">Diblokir</option></select></div>
+<div class="table-card"><div class="table-scroll"><table class="data-table"><thead><tr><th>User</th><th>Total setoran</th><th>Saldo</th><th>Penarikan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="us-body"></tbody></table></div></div>
+</section>
+
+<section class="view" id="settings">
+<div class="page-head"><div><div class="eyebrow">Configuration</div><h1>System Settings</h1><p>Satu sumber konfigurasi untuk admin dan aplikasi user. Perubahan langsung tampil di app user.</p></div></div>
+<div class="savebar settings-actions-top"><button class="secondary" type="button" data-act="settings-reset">Batalkan</button><button class="primary" type="button" data-act="settings-save">Simpan konfigurasi</button></div>
+<div class="settings-grid">
+<article class="settings-card"><h3>Sakelar layanan</h3><p>Disimpan langsung saat ditekan (optimistic UI, otomatis kembali jika gagal).</p><div class="toggle-list">
+<div class="toggle-row"><div><strong>Layanan Setor</strong><span>User dapat mengirim setoran.</span></div><button aria-label="Layanan Setor" class="switch" type="button" data-toggle="deposit_open" role="switch"><i></i></button></div>
+<div class="toggle-row"><div><strong>Layanan Penarikan</strong><span>User dapat mengajukan pencairan.</span></div><button aria-label="Layanan Penarikan" class="switch" type="button" data-toggle="withdraw_open" role="switch"><i></i></button></div>
+<div class="toggle-row"><div><strong>Jalur CAPTCHA</strong><span>Aktifkan jalur setor CAPTCHA.</span></div><button aria-label="Jalur CAPTCHA" class="switch" type="button" data-toggle="captcha_enabled" role="switch"><i></i></button></div>
+</div><div class="field"><label for="set-closed">Alasan setor ditutup (tampil di user)</label><input id="set-closed" data-setting="deposit_closed_reason" maxlength="300"/></div></article>
+<article class="settings-card"><h3>Tarif &amp; batas</h3><p>Dipakai server saat transaksi (bukan dari frontend).</p>
+<div class="field"><label for="set-rate">Harga reward per email (Rp)</label><input id="set-rate" data-setting="reward_rate" data-num inputmode="numeric"/></div>
+<div class="field"><label for="set-captcha">Harga CAPTCHA per email (Rp)</label><input id="set-captcha" data-setting="captcha_rate" data-num inputmode="numeric"/></div>
+<div class="field"><label for="set-min">Minimal penarikan (Rp)</label><input id="set-min" data-setting="min_withdrawal" data-num inputmode="numeric"/></div>
+<div class="field"><label for="set-fee">Biaya admin penarikan (Rp)</label><input id="set-fee" data-setting="withdrawal_fee" data-num inputmode="numeric"/></div>
+<div class="field"><label for="set-daily">Limit setoran per hari per user (0 = tanpa batas)</label><input id="set-daily" data-setting="daily_limit" data-num inputmode="numeric"/></div>
+<div class="field"><label for="set-batch">Maksimal email per pengajuan</label><input id="set-batch" data-setting="batch_limit" data-num inputmode="numeric"/></div></article>
+<article class="settings-card"><h3>Support &amp; komunitas</h3><p>Tombol support di aplikasi user.</p>
+<div class="field"><label for="set-wa">WhatsApp support (nomor)</label><input id="set-wa" data-setting="whatsapp_support" placeholder="08xxxxxxxxxx"/></div>
+<div class="field"><label for="set-tg">Telegram support (username / link)</label><input id="set-tg" data-setting="telegram_support" placeholder="@mailzen_support"/></div>
+<div class="field"><label for="set-ch">Link saluran WhatsApp / komunitas</label><input id="set-ch" data-setting="wa_channel_url" placeholder="https://whatsapp.com/channel/..."/></div>
+<div class="field"><label for="set-est">Teks estimasi pengecekan</label><input id="set-est" data-setting="review_estimate"/></div></article>
+<article class="settings-card"><h3>Rules setor</h3><p>Satu aturan per baris.</p><div class="field"><label for="set-rules">Rules</label><textarea id="set-rules" data-setting="rules_text"></textarea></div></article>
+<article class="settings-card wide"><h3>Pengumuman dashboard</h3><p>Slide pengumuman di dashboard user. Disimpan bersama tombol "Simpan konfigurasi".</p><div id="ann-list"></div><button class="small-action" type="button" data-act="ann-add">+ Tambah pengumuman</button></article>
+</div>
+</section>
+</main></div>
+<nav class="mobile-nav"><button class="active" data-view="overview" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="7" rx="1" width="7" x="3" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="3"></rect><rect height="7" rx="1" width="7" x="3" y="14"></rect><rect height="7" rx="1" width="7" x="14" y="14"></rect></svg>Overview</button><button data-view="deposits" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg>Setoran</button><button data-view="withdrawals" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18"></path></svg>Tarik</button><button data-view="users" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path></svg>User</button><button data-view="settings" type="button">⚙<br>Config</button></nav>
+</div>
+<div aria-hidden="true" class="review-modal-backdrop" id="mz-modal"><section aria-labelledby="mz-modal-title" aria-modal="true" class="review-modal" role="dialog"><div class="modal-head"><div><h2 id="mz-modal-title">—</h2><p id="mz-modal-sub"></p></div><button aria-label="Tutup" class="modal-close" data-close-modal type="button">×</button></div><div id="mz-modal-body"></div><div class="modal-actions" id="mz-modal-actions"></div></section></div>
+<div class="mz-toast-stack" id="mz-toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js"></script>
+<script src="/admin-api.js"></script>
+<script src="/assets/js/admin-ui.js"></script>
+</body>
+</html>

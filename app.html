@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08090c">
+<title>MailZen — Aplikasi</title>
+<meta name="description" content="Dashboard MailZen: setor email, pantau riwayat, saldo, dan profil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/view-dashboard.css">
+<link rel="stylesheet" href="/assets/css/view-setor.css">
+<link rel="stylesheet" href="/assets/css/view-riwayat.css">
+<link rel="stylesheet" href="/assets/css/view-saldo.css">
+<link rel="stylesheet" href="/assets/css/view-profil.css">
+<link rel="stylesheet" href="/assets/css/mailzen-shared.css">
+</head>
+<body class="mz-app mz-booting">
+<div class="mz-boot" id="mz-boot" role="status" aria-live="polite"><div class="mz-boot-mark"></div><span>Memuat MailZen…</span></div>
+<section class="mzview" id="view-dashboard" data-view="dashboard">
+<main class="app">
+<header class="topbar glass">
+<div class="brand">
+<div class="logo-wrap"><img alt="MailZen logo" onerror="this.style.opacity='.15'" src="https://files.catbox.moe/js8h6k.jpeg"/></div>
+<div><div class="brand-name">MAILZEN</div><div class="hello" id="dash-hello">Halo, <span class="skeleton">pengguna</span></div></div>
+</div>
+<div class="top-actions">
+<button aria-label="Buka Saluran WhatsApp" class="pill-btn top-channel-btn" data-action="channel" type="button"><svg aria-hidden="true" class="top-action-icon wa-action-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20.1 11.8a8.1 8.1 0 0 1-12 7.1L4 20l1.1-4A8.1 8.1 0 1 1 20.1 11.8Z"></path><path d="M9 8.5c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.5 2.1 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1.1-.2-2.5-.8-3.8-2-1.1-1.1-1.8-2.4-2-3.4-.2-.8.1-1.5.5-2Z" fill="currentColor" stroke="none"></path></svg> Saluran WA</button>
+<button aria-label="Keluar" class="pill-btn top-logout-btn" type="button" data-action="logout"><svg aria-hidden="true" class="top-action-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"></path></svg> Keluar</button>
+</div>
+</header>
+<section class="balance">
+<div class="balance-head">
+<div>
+<div class="eyebrow"><svg aria-hidden="true" class="wallet-mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="6"></rect><path d="M3 9h18M16 14h2"></path></svg>Saldo Anda</div>
+<div class="amount skeleton" id="dash-balance">Rp 0</div>
+<div class="price">Harga / Gmail: <strong id="dash-rate" class="skeleton">Rp 0</strong></div>
+</div>
+<div class="coin"><img alt="Logo bulat MailZen" src="https://files.catbox.moe/x9jx7c.jpeg?mailzen-round-v3"/></div>
+</div>
+<div class="balance-actions">
+<button class="action-btn" type="button" data-go="saldo"><span>↓</span>Tarik Saldo</button>
+<button class="action-btn" type="button" data-go="riwayat"><svg aria-hidden="true" class="action-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>Riwayat</button>
+</div>
+</section>
+<section aria-label="Menu utama" class="quick-grid glass">
+<button class="quick-item" type="button" data-go="setor"><span class="quick-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path><path d="M11 13 7 21l4-8Z"></path></svg></span><span class="quick-label">Stor</span></button>
+<button class="quick-item" type="button" data-go="riwayat"><span class="quick-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg></span><span class="quick-label">Riwayat</span></button>
+<button class="quick-item" onclick="openComingSoon('Pencarian Gmail')" type="button"><span class="quick-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></span><span class="quick-label">Segera</span></button>
+<button class="quick-item" type="button" data-go="saldo"><span class="quick-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="6"></rect><path d="M3 9h18M16 14h2"></path></svg></span><span class="quick-label">Saldo</span></button>
+<button class="quick-item" type="button" data-action="rules"><span class="quick-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M7 3h8l5 5v13H7z"></path><path d="M15 3v5h5M10 13h7M10 17h7"></path></svg></span><span class="quick-label">Rules</span></button>
+</section>
+<section aria-label="Menu tambahan" class="secondary-grid glass">
+<button class="secondary-item" data-action="support" type="button"><span class="secondary-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"></path><rect height="8" rx="2" width="4" x="3" y="12"></rect><rect height="8" rx="2" width="4" x="17" y="12"></rect></svg></span><span class="secondary-label">Zen support</span></button>
+<button class="secondary-item" type="button" data-action="channel"><span class="secondary-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"></path></svg></span><span class="secondary-label">Komunitas</span></button>
+<button class="secondary-item" onclick="openComingSoon('Leaderboard')" type="button"><span class="secondary-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4v3a5 5 0 0 0 5 5M17 4h3v3a5 5 0 0 1-5 5M7 3h10v7a5 5 0 0 1-10 0z"></path></svg></span><span class="secondary-label">Leaderboard</span></button>
+<button class="secondary-item" onclick="openComingSoon('Referral')" type="button"><span class="secondary-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M22 11h-6"></path></svg></span><span class="secondary-label">Referral</span></button>
+<button class="secondary-item" onclick="openComingSoon('Laporan')" type="button"><span class="secondary-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 20V4M4 20h17M8 16v-5M13 16V7M18 16v-9"></path></svg></span><span class="secondary-label">Laporan</span></button>
+</section>
+<button class="terms glass" type="button" data-action="rules">
+<span class="terms-icon"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 3 3 7v2h18V7zM5 9v9m14-9v9M3 20h18M9 9v9m6-9v9"></path></svg></span>
+<span class="terms-copy"><span class="terms-title">Syarat &amp; Ketentuan</span><br/><span class="terms-sub">Baca ketentuan penggunaan platform</span></span>
+<span class="chevron">›</span>
+</button>
+<section class="stats">
+<article class="stat glass">
+<div class="stat-icon"><svg fill="none" stroke="#c8e3d2" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg></div>
+<div class="stat-label">DITERIMA</div><div class="stat-number" id="dash-acc">0</div><div class="stat-note">Pengajuan berhasil</div>
+</article>
+<article class="stat glass">
+<div class="stat-icon"><svg fill="none" stroke="#ead2aa" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<div class="stat-label">PENDING</div><div class="stat-number" id="dash-pend">0</div><div class="stat-note">Menunggu pemeriksaan</div>
+</article>
+</section>
+<section class="limit glass">
+<div class="limit-head"><span>Limit Setoran Hari Ini</span><span class="limit-count" id="dash-limit">–</span></div>
+<div class="progress"><div class="progress-fill" id="dash-limit-bar"></div></div>
+</section>
+<section class="announcement glass" id="dash-announce">
+<div class="announce-head">
+<div class="announce-mark"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 11 18-7-5 17-4-7-9-3Z"></path><path d="m12 14 5-6"></path></svg></div>
+<div><div class="announce-title">Pengumuman</div><div class="announce-sub" id="slide-count">Memuat…</div></div>
+<div class="announce-controls"><button aria-label="Sebelumnya" class="round-control" id="prev">‹</button><button aria-label="Berikutnya" class="round-control" id="next">›</button></div>
+</div>
+<div class="announce-body"><h3 id="slide-title" class="skeleton">Memuat pengumuman</h3><p id="slide-text"></p></div>
+<div class="announce-foot"><span>Geser untuk slide berikutnya</span><span class="dots" id="dots"></span></div>
+</section>
+</main>
+
+
+<div aria-labelledby="service-title" aria-modal="true" class="service-overlay" id="service-overlay" role="dialog"><div class="service-sheet"><div class="service-head"><span id="service-title">Layanan</span><button aria-label="Tutup" class="service-close" data-action="close-service" type="button">×</button></div><div class="service-empty" id="service-content"></div></div></div></section>
+<section class="mzview" id="view-setor" data-view="setor" hidden>
+<header><button class="wa" type="button" data-go="dashboard" aria-label="Kembali ke beranda">‹ Beranda</button><div class="brand"><img class="logo-img" src="https://files.catbox.moe/js8h6k.jpeg" alt="Logo"><span>MAILZEN <span style="color:#8eabbf">STOR</span></span></div><button class="wa" type="button" data-action="channel"><svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 11.8a8.1 8.1 0 0 1-12 7.1L4 20l1.1-4A8.1 8.1 0 1 1 20.1 11.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.5 2.1 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1.1-.2-2.5-.8-3.8-2-1.1-1.1-1.8-2.4-2-3.4-.2-.8.1-1.5.5-2Z" fill="currentColor"/></svg>Saluran WA</button></header>
+<main>
+<div class="notice warning" id="setor-closed" hidden><span class="nicon">⚠</span><div class="nc"><b>Storan sedang ditutup</b><p id="setor-closed-reason"></p></div></div>
+<div class="notice rules"><span class="nicon rules-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.8h8l3 3v15.4H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 2.8v4h3M8.5 10h6.8M8.5 13.5h6.8M8.5 17h6.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="nc"><b>Cek Rules dulu sebelum stor</b><p>Wajib dibaca agar Gmail tidak ditolak.</p></div><button class="purple" id="open-rules" type="button">Buka Rules</button></div>
+<h1>Setor Daftar Gmail</h1><p class="intro">Tempel daftar email, satu per baris. Duplikat otomatis dihapus. Ajukan hanya email milik kamu sendiri atau yang kamu berwenang ajukan — jangan pernah mengirim kata sandi.</p>
+
+
+
+
+<div class="types"><button class="type active" type="button" id="type-pw" data-route="PW"><div class="typehead"><span class="typeicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></span><div><strong>Jalur Standar</strong><small>Untuk Gmail dengan status Good</small></div></div><div class="price" id="price-pw">Harga: –</div></button><button class="type" type="button" disabled id="type-captcha" data-route="CAPTCHA"><div class="typehead"><span class="typeicon robot-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M8 16h8M2 12h2m16 0h2"/></svg></span><div><strong>CAPTCHA</strong><small>Untuk Gmail dengan status Good</small></div></div><div class="price" id="price-captcha">Harga: –</div><small id="captcha-off" style="color:#c77b83;display:block;margin-top:7px">Sedang dinonaktifkan Admin</small></button></div>
+<textarea id="gmail-list" placeholder="zenmail88@gmail.com&#10;zenmail89@gmail.com" aria-label="Daftar Gmail, satu alamat per baris"></textarea>
+<div class="submit"><div style="font-size:14px;color:#8a98a6">Terdeteksi: <strong id="line-count">0</strong> email · <span id="setor-limit">–</span></div><button class="send" type="button" id="send-btn" disabled>➤ &nbsp; Kirim Setoran</button></div><div class="info" id="setor-info">–<br><span id="setor-estimate"></span></div>
+</main>
+
+<div class="overlay" id="rules-overlay" role="dialog" aria-modal="true" aria-labelledby="rules-title"><section class="modal"><div class="mhead"><div><h3 id="rules-title">Rules Setor Gmail</h3><p>Baca ketentuan berikut sebelum mengirim setoran.</p></div><button class="close" type="button" data-close="rules-overlay" aria-label="Tutup">×</button></div><div class="rlist" id="rules-list"></div><button class="primary" type="button" data-close="rules-overlay">Saya Mengerti</button></section></div>
+
+
+</section>
+<section class="mzview" id="view-riwayat" data-view="riwayat" hidden>
+<main class="app">
+ <header class="topbar">
+  <button class="back" id="back-button" type="button" aria-label="Kembali" style="display:grid"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button>
+  <img class="header-logo" src="https://files.catbox.moe/x9jx7c.jpeg" alt="Logo MailZen">
+  <div class="brand">MAILZEN <em>RIWAYAT</em></div>
+  <div class="channel" role="button" tabindex="0" data-action="channel"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>Saluran WA</div>
+ </header>
+
+ <section class="view active" id="history-view">
+  <div class="panel history-panel">
+   <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search-input" type="search" placeholder="Cari Gmail..." autocomplete="off"></div>
+   <div class="filter-row"><div class="tabs" id="status-tabs">
+    <button class="tab active" data-status="Semua">Semua</button><button class="tab" data-status="Pending">Pending (0)</button><button class="tab" data-status="Diterima">Diterima (0)</button><button class="tab" data-status="Ditolak">Ditolak (0)</button>
+   </div></div>
+   <div class="filter-row">
+    <select class="select" id="route-filter" aria-label="Filter jalur"><option value="Semua">Semua Jalur</option><option value="PW">PW</option><option value="Captcha">Captcha</option></select>
+    <div class="tabs" id="period-tabs"><button class="tab active" data-period="Semua">Semua</button><button class="tab" data-period="Hari ini">Hari ini</button><button class="tab" data-period="7 Hari">7 Hari</button><button class="tab" data-period="30 Hari">30 Hari</button></div>
+   </div>
+   <label class="date-filter"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Filter Tanggal<input id="date-filter" type="date" aria-label="Pilih tanggal"></label>
+   <div class="results-heading" id="results-heading">Riwayat Setoran</div>
+   <div class="record-list" id="record-list"></div><div id="history-error" class="mz-error" hidden></div>
+   <div class="empty panel" id="empty-state" hidden>
+    <div class="empty-inner"><div class="empty-icon"><svg viewBox="0 0 48 48"><path d="M7 17h34l-3 23H10L7 17Z"/><path d="m7 17 6-10h22l6 10M7 17l8 8h18l8-8M20 25h8"/></svg></div><h2 id="empty-title">Belum ada setoran</h2><p id="empty-text">Pengajuan kamu akan muncul di sini.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="detail-view">
+  <div class="detail-wrap">
+   <div class="panel detail-card">
+    <div class="detail-label">Gmail</div><div class="detail-value detail-email" id="detail-email">—</div>
+    <div class="detail-field"><div class="detail-label">Jalur</div><div class="detail-value" id="detail-route">—</div></div>
+    <div class="detail-field"><div class="detail-label">Tanggal Stor</div><div class="detail-value" id="detail-date">—</div></div>
+    <div class="detail-field"><div class="detail-label">ID Transaksi</div><div class="detail-value" id="detail-trx">—</div></div><div class="detail-field"><div class="detail-label">Reward</div><div class="detail-value" id="detail-reward">—</div></div><div class="detail-status" id="detail-status">Pending</div>
+   </div>
+   <div class="panel timeline">
+    <h2>Timeline Setoran</h2>
+    <div class="steps" id="timeline-steps"></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+</section>
+<section class="mzview" id="view-saldo" data-view="saldo" hidden>
+<main class="wrap">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Kembali" data-go="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg></button>
+    <div class="heading"><h1>Saldo &amp; Penarikan</h1><p>Kelola saldo kamu</p></div>
+    <button class="logout" type="button" data-action="logout"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Keluar</button>
+  </header>
+
+  <section class="card balance">
+    <div class="eyebrow">Saldo tersedia</div>
+    <div class="amount skeleton" id="saldo-balance">Rp 0</div>
+    <div class="balance-bottom">
+      <div class="pending"><small>Penarikan diproses</small><strong id="saldo-pending">Rp 0</strong></div>
+    </div>
+  </section>
+
+  <section class="card section" id="wallet-card">
+    <div class="section-head"><div class="section-title">Data E-Wallet</div><span class="status" id="wallet-state">Belum diatur</span></div>
+    <form id="wallet-form" class="wallet-form">
+      <label class="field-label" for="wallet-provider">E-Wallet</label>
+      <div class="input-wrap"><select id="wallet-provider" required aria-label="Pilih e-wallet"><option value="">Pilih e-wallet</option><option>DANA</option><option>OVO</option><option>GoPay</option><option>ShopeePay</option><option>LinkAja</option></select></div>
+      <label class="field-label" for="wallet-number">Nomor tujuan</label>
+      <div class="input-wrap"><input id="wallet-number" inputmode="numeric" pattern="[0-9]{8,16}" maxlength="16" required placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+      <label class="field-label" for="wallet-owner">Nama pemilik</label>
+      <div class="input-wrap"><input id="wallet-owner" maxlength="80" required placeholder="Sesuai akun e-wallet" autocomplete="name"></div>
+      <button class="action" id="wallet-save" type="submit">Simpan E-Wallet</button>
+    </form>
+  </section>
+  <section class="card section">
+    <div class="section-head">
+      <div class="section-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M7 15h3"/></svg>Tarik Saldo</div>
+      <span class="status" id="wd-status">–</span>
+    </div>
+    <label class="field-label" for="withdraw-amount">Jumlah penarikan (Rp)</label>
+    <div class="input-wrap">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+      <input id="withdraw-amount" name="withdraw_amount" type="number" min="0" step="1000" inputmode="numeric" autocomplete="off" placeholder="Masukkan jumlah penarikan" aria-label="Jumlah penarikan">
+    </div>
+    <p class="hint" id="wd-hint">Minimal –</p>
+    <div class="breakdown">
+      <div class="break-row"><span>Biaya admin</span><strong id="admin-fee">–</strong></div>
+      <div class="break-row"><span>Saldo dipotong</span><strong id="deducted-amount">Rp 0</strong></div>
+      <div class="break-row total"><span>Diterima</span><strong id="received-amount">Rp 0</strong></div>
+    </div>
+    <button class="action" id="withdraw-open" type="button" disabled>Tarik Sekarang</button>
+  </section>
+
+  <section class="card history"><h2>Riwayat Penarikan</h2><div id="wd-list"></div></section>
+</main>
+
+<div class="modal-backdrop" id="withdraw-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <section class="confirm-modal">
+    <div class="modal-head">
+      <div><h2 id="confirm-title">Konfirmasi Penarikan</h2><p>Periksa kembali detail penarikan kamu</p></div>
+      <button class="modal-close" id="modal-close" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="confirm-list">
+      <div class="confirm-row"><span>E-Wallet</span><strong id="confirm-ewallet">Belum diatur</strong></div>
+      <div class="confirm-row"><span>No Pay</span><strong id="confirm-nopay">Belum diatur</strong></div>
+      <div class="confirm-row"><span>Nama Pemilik</span><strong id="confirm-owner">Belum diatur</strong></div>
+      <div class="confirm-row"><span>Saldo yang ditarik</span><strong id="confirm-amount">Rp 0</strong></div>
+      <div class="confirm-row"><span>Fee</span><strong id="confirm-fee">Rp 1.000</strong></div>
+      <div class="confirm-row total"><span>Total Bersih</span><strong id="confirm-net">Rp 0</strong></div>
+    </div>
+    <p class="modal-note">Saldo akan langsung direservasi. Jika admin menolak, saldo dikembalikan otomatis.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modal-cancel" type="button">Kembali</button>
+      <button class="modal-confirm" id="modal-confirm" type="button">Konfirmasi</button>
+    </div>
+  </section>
+</div>
+
+
+
+
+
+
+
+</section>
+<section class="mzview" id="view-profil" data-view="profil" hidden>
+<main class="page"><button class="btn" type="button" data-go="dashboard" style="justify-self:start">‹ Kembali ke Beranda</button>
+  <section class="panel">
+    <div class="profile-cover"><div class="section-kicker">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"/></svg>
+      Profil Saya
+    </div></div>
+    <div class="profile-body">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatar">
+          <!-- Default avatar: faceless human silhouette on an obsidian background -->
+          <svg viewBox="0 0 120 120" role="img" aria-label="Avatar default siluet tanpa wajah">
+            <defs>
+              <linearGradient id="obsidian" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#414b56"/><stop offset=".48" stop-color="#171d24"/><stop offset="1" stop-color="#080b0f"/></linearGradient>
+              <linearGradient id="person" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6dde4"/><stop offset=".55" stop-color="#7e8a96"/><stop offset="1" stop-color="#39434d"/></linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#obsidian)"/>
+            <circle cx="60" cy="43" r="23" fill="url(#person)"/>
+            <path d="M17 120c2-27 19-42 43-42s41 15 43 42" fill="url(#person)"/>
+            <path d="M47 44c4 3 22 3 26 0" fill="none" stroke="#aeb8c2" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="60" cy="60" r="57" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1"/>
+          </svg>
+        </div>
+        <button class="camera-btn" id="choose-photo" type="button" aria-label="Ganti foto" title="Ganti foto">
+          <svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+        </button>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+      </div>
+      <h1 id="profile-name" class="skeleton">Memuat nama</h1>
+      <p class="email" id="profile-email">–</p>
+      <div class="profile-actions">
+        <button class="btn" id="change-photo" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>Ganti Foto</button>
+        <button class="btn btn-danger" id="remove-photo" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>Hapus</button>
+      </div>
+      <div class="fields">
+        <div class="field"><div class="field-label">UID</div><div class="field-value mono" id="profile-uid">Akan dimuat dari akun</div></div>
+        <div class="field"><div class="field-label">Email</div><div class="field-value" id="field-email">–</div></div>
+        <div class="field"><div class="field-label">E-Wallet</div><div class="field-value" id="profile-wallet">-</div></div>
+        <div class="field"><div class="field-label">Role</div><div class="field-value" id="profile-role">User</div></div>
+        <div class="field"><div class="field-label">Tanggal Gabung</div><div class="field-value" id="profile-joined">-</div></div>
+        <div class="field"><div class="field-label">Kata Sandi Diubah</div><div class="field-value" id="profile-password-changed">Belum pernah</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel stats-panel">
+    <h2 class="panel-title"><svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M6 4h12v5a6 6 0 0 1-12 0V4Zm0 2H3v2a5 5 0 0 0 5 5m10-7h3v2a5 5 0 0 1-5 5"/></svg>Statistik Total</h2>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-number" id="stat-total">0</div><div class="stat-label">Total Storan</div></div>
+      <div class="stat accepted"><div class="stat-number" id="stat-approved">0</div><div class="stat-label">Diterima</div></div>
+      <div class="stat rejected"><div class="stat-number" id="stat-rejected">0</div><div class="stat-label">Ditolak</div></div>
+      <div class="stat pending"><div class="stat-number" id="stat-pending">0</div><div class="stat-label">Pending</div></div>
+    </div>
+  </section>
+
+  <section class="panel security-panel">
+    <h2 class="panel-title"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 3 3-8 8M17 7l2 2M5 15h.01"/></svg>Keamanan Akun</h2>
+    <button class="security-action" id="open-name" type="button"><span>Ubah Nama Tampilan</span></button><button class="security-action" id="open-password" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 3 3-8 8M17 7l2 2M5 15h.01"/></svg>
+      <span>Ganti Kata Sandi</span>
+      <svg class="arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </section>
+
+  <button class="logout" id="logout" type="button"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m10-9h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-5"/></svg>Keluar dari Akun</button>
+</main>
+
+<div class="modal-backdrop" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-title">
+  <div class="modal">
+    <h2 id="password-title">Ganti Kata Sandi</h2>
+    <p>Masukkan kata sandi lama, lalu buat kata sandi baru untuk akunmu.</p>
+    <form id="password-form">
+      <div class="form-field"><label for="old-password">Kata sandi saat ini</label><input id="old-password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi saat ini"></div>
+      <div class="form-field"><label for="new-password">Kata sandi baru</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter"></div>
+      <div class="form-field"><label for="confirm-password">Konfirmasi kata sandi baru</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Ulangi kata sandi baru"></div>
+      <div class="modal-actions"><button class="btn" type="button" data-close="password-modal">Batal</button><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop" id="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+  <div class="modal">
+    <h2 id="logout-title">Keluar dari akun?</h2><p>Pastikan perubahan akun sudah tersimpan sebelum keluar.</p>
+    <div class="modal-actions"><button class="btn" type="button" data-close="logout-modal">Batal</button><button class="btn btn-primary" id="confirm-logout" type="button">Ya, Keluar</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="name-modal" role="dialog" aria-modal="true" aria-labelledby="name-title"><div class="modal"><h2 id="name-title">Ubah Nama</h2><p>Nama ini tampil di dashboard dan panel admin.</p><form id="name-form"><div class="form-field"><label for="new-name">Nama lengkap</label><input id="new-name" maxlength="80" required></div><div class="modal-actions"><button class="btn" type="button" data-close="name-modal">Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div></form></div></div>
+
+</section>
+<nav id="app-navigation" aria-label="Navigasi bawah" class="bottom-nav">
+<button type="button" data-go="dashboard" class="nav-item active"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"></path></svg><span>Beranda</span></button>
+<button type="button" data-go="riwayat" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg><span>Riwayat</span></button>
+<button type="button" data-go="setor" class="nav-item main"><span class="nav-symbol"><span><svg aria-hidden="true" fill="none" preserveaspectratio="xMidYMid meet" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path></svg></span></span><span>Stor</span></button>
+<button type="button" data-go="saldo" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="6"></rect><path d="M3 9h18M16 14h2"></path></svg><span>Saldo</span></button>
+<button type="button" data-go="profil" class="nav-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span>Profil</span></button>
+</nav>
+<div class="mz-toast-stack" id="mz-toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js"></script>
+<script src="/user-api.js"></script>
+<script src="/assets/js/app.js"></script>
+</body>
+</html>
