@@ -62,7 +62,7 @@
         request("admin/announcements", () => sb.from("announcements").select("*").order("sort_order"), { read: true }),
         request("admin/audit", () => sb.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(15), { read: true }),
         request("admin/stats", () => sb.rpc("admin_dashboard_stats"), { read: true }),
-        fetchAllRows("admin/gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,assigned_to,generated_at,submitted_at,created_at").order("created_at", { ascending: false })).catch(() => []),
+        fetchAllRows("admin/gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,assigned_to,generated_at,submitted_at,used_at,created_at").order("created_at", { ascending: false })).catch(() => []),
       ]);
       if (mySeq < applied) return; // hasil lama tidak menimpa hasil lebih baru
       applied = mySeq; lastSync = new Date();
