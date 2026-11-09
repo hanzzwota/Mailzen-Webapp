@@ -493,12 +493,42 @@ function initials(username) {
 }
 
 function avatarHTML(url, username, className) {
-  // Jika database menyediakan avatar_url dari profil, tampilkan foto profil.
-  // Jika kosong, gunakan inisial username dengan gaya obsidian.
+  // URL avatar privat sudah ditandatangani sebelum render. Jika gagal dimuat,
+  // ganti gambar dengan inisial tanpa mengganggu data leaderboard.
+  const fallback = `<div class="${className} avatar-fallback" role="img" aria-label="Avatar ${escapeHTML(username || "user")}">${initials(username)}</div>`;
   if (url) {
-    return `<img class="${className}" src="${escapeHTML(url)}" alt="Avatar ${escapeHTML(username || "user")}" loading="lazy">`;
+    return `<img class="${className}" src="${escapeHTML(url)}" alt="Avatar ${escapeHTML(username || "user")}" loading="lazy" onerror="this.outerHTML=this.dataset.fallback" data-fallback="${escapeHTML(fallback)}">`;
   }
-  return `<div class="${className}" role="img" aria-label="Avatar ${escapeHTML(username || "user")}">${initials(username)}</div>`;
+  return fallback;
+}
+
+// Bucket avatars tetap private. Path storage diubah menjadi signed URL hanya untuk tampilan.
+const leaderboardAvatarCache = new Map();
+async function signedLeaderboardAvatar(path) {
+  if (!path) return null;
+  if ((path.startsWith("http://") || path.startsWith("https://"))) return path;
+  const cached = leaderboardAvatarCache.get(path);
+  if (cached && cached.expiresAt > Date.now()) return cached.url;
+  try {
+    const { data, error } = await window.mz.sb.storage.from("avatars").createSignedUrl(path, 3600);
+    if (error || !data?.signedUrl) {
+      console.warn("[leaderboard] gagal membuat signed avatar URL:", error);
+      return null;
+    }
+    leaderboardAvatarCache.set(path, { url: data.signedUrl, expiresAt: Date.now() + 3500000 });
+    return data.signedUrl;
+  } catch (error) {
+    console.warn("[leaderboard] avatar tidak dapat ditandatangani:", error);
+    return null;
+  }
+}
+
+async function signLeaderboardAvatars() {
+  const rows = ["weekly", "monthly", "all"].flatMap(period => leaderboardData[period] || []);
+  const paths = [...new Set(rows.map(row => row.avatar_url).filter(Boolean))];
+  const resolved = await Promise.all(paths.map(async path => [path, await signedLeaderboardAvatar(path)]));
+  const urlByPath = new Map(resolved);
+  rows.forEach(row => { row.avatar_signed_url = urlByPath.get(row.avatar_url) || null; });
 }
 
 function getData() {
@@ -525,7 +555,7 @@ function renderPodium(data) {
       <div class="person ${p.cls}">
         <div class="avatar-wrap">
           ${p.rank===1?'<div class="crown" aria-label="Juara pertama">♛</div>':""}
-          ${avatarHTML(user.avatar_url,user.username,"avatar")}
+          ${avatarHTML(user.avatar_signed_url || (((user.avatar_url || "").startsWith("http://") || (user.avatar_url || "").startsWith("https://")) ? user.avatar_url : null),user.username,"avatar")}
           <div class="medal">${p.rank}</div>
         </div>
         <div class="person-name">${escapeHTML(user.username)}</div>
@@ -551,7 +581,7 @@ function render() {
       <div class="rank-row">
         <div class="rank-no">${String(rank).padStart(2,"0")}</div>
         <div class="user-cell">
-          ${avatarHTML(user.avatar_url,user.username,"user-avatar")}
+          ${avatarHTML(user.avatar_signed_url || (((user.avatar_url || "").startsWith("http://") || (user.avatar_url || "").startsWith("https://")) ? user.avatar_url : null),user.username,"user-avatar")}
           <div class="user-info">
             <div class="user-name">${escapeHTML(user.username)}${isMe?'<span class="you-badge">YOU</span>':""}</div>
           </div>
@@ -574,9 +604,10 @@ function render() {
   document.getElementById("myRankStat").textContent = me ? "#"+myRank : "99+";
   document.getElementById("myName").textContent = me?.username || profileUsername;
   const myAvatarEl = document.getElementById("myAvatar");
-  const profileAvatarUrl = me?.avatar_url || currentProfile?.avatar_url || window.mailzenProfile?.avatar_url || null;
+  const profileAvatarUrl = me?.avatar_signed_url || currentProfile?.avatar_signed_url || window.mailzenProfile?.avatar_signed_url || null;
+  const ownAvatarFallback = `<span>${initials(me?.username || profileUsername || "User")}</span>`;
   if (profileAvatarUrl) {
-    myAvatarEl.innerHTML = `<img src="${escapeHTML(profileAvatarUrl)}" alt="Avatar akun kamu">`;
+    myAvatarEl.innerHTML = `<img src="${escapeHTML(profileAvatarUrl)}" alt="Avatar akun kamu" onerror="this.remove();this.parentElement.textContent='${initials(me?.username || profileUsername || "User")}'">`;
     myAvatarEl.classList.add("has-photo");
   } else {
     myAvatarEl.textContent = initials(me?.username || profileUsername || "User");
@@ -610,7 +641,7 @@ document.getElementById("searchInput").addEventListener("input",e=>{
 });
 
 // Titik integrasi database: data produksi dapat dimasukkan melalui fungsi ini.
-function setLeaderboardData(data,userId,profile) {
+async function setLeaderboardData(data,userId,profile) {
   if (userId) { window.mailzenCurrentUserId = userId; currentUserId = userId; }
   const aliases = { "ryuniehhh@gmail.com": "rezaladesh" };
   const emailKey = String(profile?.email || "").toLowerCase();
@@ -639,6 +670,12 @@ function setLeaderboardData(data,userId,profile) {
       }
     }
     leaderboardData[period] = merged;
+  }
+  await signLeaderboardAvatars();
+  // Keep the current profile avatar in sync with the same signed-URL mechanism.
+  if (currentProfile?.avatar_url) {
+    currentProfile.avatar_signed_url = await signedLeaderboardAvatar(currentProfile.avatar_url);
+    window.mailzenProfile = currentProfile;
   }
   render();
 }
