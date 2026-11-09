@@ -152,7 +152,6 @@
     const del = e.target.closest("[data-delete-generated]");
     if (del) {
       e.preventDefault(); e.stopPropagation();
-      if (!confirm("Hapus Gmail ini dari halaman user? Statusnya akan tetap dicatat di database; hanya Gmail belum disetor/Unregist yang kembali ke stok.")) return;
       return withLoading(del, "", async () => {
         try { await API.releaseGeneratedGmail(del.dataset.deleteGenerated); toast("success", "Gmail dibersihkan dari halaman user dan statusnya tersimpan."); }
         catch (err) { toast("error", "Gagal menghapus Gmail: " + err.message); }
