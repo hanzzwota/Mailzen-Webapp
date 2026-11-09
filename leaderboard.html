@@ -382,6 +382,7 @@ button{cursor:pointer}
   Data demo tiap periode dibuat berbeda sebagai simulasi. Akun @rezaladesh menjadi peringkat #1 sepanjang masa.
 */
 let currentUserId = window.mailzenCurrentUserId || "demo-09";
+let currentProfile = window.mailzenProfile || null;
 let activePeriod = "weekly";
 let searchTerm = "";
 
@@ -568,21 +569,22 @@ function render() {
   document.getElementById("resultCount").textContent = filtered.length+" kontributor";
 
   const me = data.find(u=>u.id===currentUserId);
-  const myRank = me?data.indexOf(me)+1:"—";
-  document.getElementById("myRank").textContent = me?"#"+myRank:"—";
-  document.getElementById("myRankStat").textContent = me?"#"+myRank:"—";
-  document.getElementById("myName").textContent = me?me.username:"Akun kamu";
+  const profileUsername = currentProfile?.username || window.mailzenProfile?.username || (currentProfile?.email ? "@" + currentProfile.email.split("@")[0].toLowerCase() : "Akun kamu");
+  const myRank = me ? data.indexOf(me)+1 : "99+";
+  document.getElementById("myRank").textContent = me ? "#"+myRank : "99+";
+  document.getElementById("myRankStat").textContent = me ? "#"+myRank : "99+";
+  document.getElementById("myName").textContent = me?.username || profileUsername;
   const myAvatarEl = document.getElementById("myAvatar");
-  const profileAvatarUrl = me?.avatar_url || window.mailzenProfile?.avatar_url || null;
+  const profileAvatarUrl = me?.avatar_url || currentProfile?.avatar_url || window.mailzenProfile?.avatar_url || null;
   if (profileAvatarUrl) {
     myAvatarEl.innerHTML = `<img src="${escapeHTML(profileAvatarUrl)}" alt="Avatar akun kamu">`;
     myAvatarEl.classList.add("has-photo");
   } else {
-    myAvatarEl.textContent = initials(me?.username || window.mailzenProfile?.username || "User");
+    myAvatarEl.textContent = initials(me?.username || profileUsername || "User");
     myAvatarEl.classList.remove("has-photo");
   }
-  document.getElementById("myApproved").textContent = formatNumber(me?.approved||0)+" setoran disetujui";
-  document.getElementById("myBalance").textContent = formatMoney(me?.balance||0);
+  document.getElementById("myApproved").textContent = formatNumber(me?.approved||currentProfile?.approved||0)+" setoran disetujui";
+  document.getElementById("myBalance").textContent = formatMoney(me?.balance||currentProfile?.balance||0);
 
   const totalApprovedEl = document.getElementById("totalApproved");
   if (totalApprovedEl) {
@@ -610,9 +612,24 @@ document.getElementById("searchInput").addEventListener("input",e=>{
 
 // Titik integrasi database: data produksi dapat dimasukkan melalui fungsi ini.
 function setLeaderboardData(data,userId,profile) {
-  Object.assign(leaderboardData, data || {});
   if (userId) { window.mailzenCurrentUserId = userId; currentUserId = userId; }
-  if (profile) window.mailzenProfile = profile;
+  if (profile) {
+    const emailName = profile.email ? "@" + profile.email.split("@")[0].toLowerCase() : "@user";
+    currentProfile = { ...profile, username: emailName };
+    window.mailzenProfile = currentProfile;
+  }
+  // Preserve every demo account, then overlay matching real accounts and append new eligible users.
+  for (const period of ["weekly", "monthly", "all"]) {
+    const realRows = data?.[period] || [];
+    const merged = [...(leaderboardData[period] || [])];
+    for (const real of realRows) {
+      const key = String(real.username || "").toLowerCase();
+      const index = merged.findIndex((demo) => String(demo.username || "").toLowerCase() === key || demo.id === real.id);
+      if (index >= 0) merged[index] = { ...merged[index], ...real };
+      else merged.push(real);
+    }
+    leaderboardData[period] = merged;
+  }
   render();
 }
 
@@ -628,13 +645,15 @@ render();
       return;
     }
     const uid = auth.user.id;
-    const { data: profile } = await window.mz.sb.from('profiles').select('id,full_name,email,avatar_url').eq('id', uid).single();
+    const { data: profile } = await window.mz.sb.from('profiles').select('id,full_name,email,avatar_url,balance').eq('id', uid).single();
     const periods = ['weekly', 'monthly', 'all'];
     const results = await Promise.all(periods.map((period) => window.mz.sb.rpc('get_leaderboard', { p_period: period })));
     const failed = results.find((result) => result.error);
     if (failed) throw failed.error;
     const production = Object.fromEntries(periods.map((period, index) => [period, results[index].data || []]));
-    setLeaderboardData(production, uid, profile || { id: uid, full_name: auth.user.email || 'User' });
+    const own = await window.mz.sb.from('email_submissions').select('id,status,reward').eq('user_id', uid).eq('status', 'approved').limit(1000);
+    const profileWithStats = { ...(profile || {}), email: profile?.email || auth.user.email || 'user@mailzen.local', approved: own.data?.length || 0, balance: (own.data || []).reduce((sum, row) => sum + Number(row.reward || 0), 0) };
+    setLeaderboardData(production, uid, profileWithStats);
   } catch (error) {
     console.error('[leaderboard] gagal memuat data produksi:', error);
     const note = document.querySelector('.intro p');
