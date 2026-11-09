@@ -43,7 +43,7 @@
   };
   window.resendOTP = async () => {
     if (!pendingEmail) return;
-    const { error } = await sb.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: location.origin + CONFIG.PAGES.login } });
+    const { error } = await sb.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: location.origin + CONFIG.PAGES.app + "?registered=1" } });
     if (error) return otpMsg("Gagal mengirim ulang: " + window.mz.friendly(error));
     otpMsg("Kode baru sudah dikirim. Cek inbox/spam.", "success"); startCooldown();
   };
@@ -69,7 +69,7 @@
     if (password !== $("registerConfirm").value) return showNotice("Konfirmasi kata sandi belum cocok.", "error");
     if (!$("agreeTerms").checked) return showNotice("Centang persetujuan terlebih dahulu.", "error");
     withLoading($("registerBtn"), "Mendaftarkan…", async () => {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: $("registerName").value.trim().slice(0, 80) }, emailRedirectTo: location.origin + CONFIG.PAGES.login } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: $("registerName").value.trim().slice(0, 80) }, emailRedirectTo: location.origin + CONFIG.PAGES.app + "?registered=1" } });
       if (error) return showNotice("Pendaftaran gagal: " + window.mz.friendly(error), "error");
       if (data.session) return redirectByRole(); // auto-confirm aktif
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return showNotice("Email sudah terdaftar. Silakan masuk.", "error");
