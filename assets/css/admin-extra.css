@@ -15,7 +15,19 @@
 .ann-item .ann-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .ann-item input,.ann-item textarea{width:100%;border:1px solid #fff2;border-radius:10px;background:#0a0e13;color:inherit;padding:10px;margin-top:8px;font:inherit}
 .ann-item textarea{min-height:70px;resize:vertical}
-.gmail-check,.mz-check{width:20px;height:20px;accent-color:#bdd4e8;flex:none}
+.gmail-check,.mz-check{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-width:18px;margin:0;flex:none;display:inline-grid;place-content:center;border:1.5px solid #667487;border-radius:6px;background:#0a0e13;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.gmail-check::before,.mz-check::before{content:"";width:9px;height:5px;border-left:2px solid #081018;border-bottom:2px solid #081018;transform:rotate(-45deg) scale(0);transition:transform .12s}
+.gmail-check:checked,.mz-check:checked{background:#bdd4e8;border-color:#d8e8f8;box-shadow:0 0 0 3px #bdd4e81c}
+.gmail-check:checked::before,.mz-check:checked::before{transform:rotate(-45deg) scale(1)}
+.gmail-check:focus-visible,.mz-check:focus-visible{outline:2px solid #8dcaff;outline-offset:3px}
+.gmail-check:disabled{opacity:.35;cursor:not-allowed}
+.gmail-review-row{display:flex;align-items:center;gap:11px;min-height:48px}
+.gmail-review-row .gmail-address{min-width:0;flex:1;overflow-wrap:anywhere}
+.submission-stack:not([hidden]){display:grid;gap:12px;margin-top:14px;animation:mz-deposit-expand .2s ease-out}
+@keyframes mz-deposit-expand{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.view-submissions{white-space:nowrap}
+.user-group{overflow:hidden}
+@media(max-width:640px){.gmail-review-row{gap:8px;padding:8px 2px}.gmail-check{width:20px;height:20px;min-width:20px}.view-submissions{width:100%}}
 .user-group summary{cursor:pointer}
 .mz-kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px;margin:6px 0 14px}
 .mz-kv dt{color:#9aa2ad}.mz-kv dd{margin:0;word-break:break-all}
