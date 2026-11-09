@@ -9,12 +9,12 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
       ELSE (date_trunc('week', now() AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta')
     END AS since_at
   ), totals AS (
-    SELECT p.id, coalesce(nullif(trim(p.full_name), ''), split_part(p.email, '@', 1)) AS display_name, p.avatar_url, count(s.id)::bigint AS approved_count, coalesce(sum(s.reward), 0)::bigint AS total_balance
+    SELECT p.id, coalesce(nullif(trim(p.full_name), ''), split_part(p.email, '@', 1)) AS display_name, p.email, p.avatar_url, count(s.id)::bigint AS approved_count, coalesce(sum(s.reward), 0)::bigint AS total_balance
     FROM public.profiles p
     LEFT JOIN public.email_submissions s ON s.user_id = p.id AND s.status = 'approved' AND ((SELECT since_at FROM bounds) IS NULL OR s.created_at >= (SELECT since_at FROM bounds))
     GROUP BY p.id, p.full_name, p.email, p.avatar_url
   )
-  SELECT t.id, '@' || regexp_replace(t.display_name, '[^a-zA-Z0-9._-]+', '', 'g'), t.avatar_url, t.approved_count, t.total_balance
+  SELECT t.id, '@' || lower(regexp_replace(coalesce(nullif(split_part(t.email, '@', 1), ''), t.display_name), '[^a-zA-Z0-9._-]+', '', 'g')), t.avatar_url, t.approved_count, t.total_balance
   FROM totals t WHERE t.approved_count >= 10
   ORDER BY t.approved_count DESC, t.total_balance DESC, t.id;
 $$;
