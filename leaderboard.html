@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Leaderboard — MailZen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#090909;
+  --surface:#111;
+  --surface2:#171717;
+  --border:rgba(255,255,255,.075);
+  --border2:rgba(255,255,255,.13);
+  --text:#f4f4f4;
+  --muted:#777;
+  --gold:#e5c58b;
+  --silver:#c9c9c9;
+  --font:'DM Sans',sans-serif;
+  --heading:'Outfit',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:radial-gradient(ellipse at 50% -15%,rgba(255,255,255,.075),transparent 48%),var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  padding:25px 17px 55px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{max-width:1000px;margin:auto}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-logo{
+  width:43px;height:43px;object-fit:cover;
+  border-radius:12px;border:1px solid var(--border2);
+}
+.brand-name{font:700 19px var(--heading);letter-spacing:-.5px}
+.brand-sub{font-size:9px;color:#777;letter-spacing:1.5px;margin-top:2px}
+.back-btn{
+  display:flex;align-items:center;gap:8px;
+  height:39px;padding:0 14px;border-radius:11px;
+  background:#151515;border:1px solid var(--border);
+  color:#bbb;font-size:12px;transition:.2s;
+}
+.back-btn:hover{background:#222;border-color:var(--border2)}
+.back-btn:active{transform:scale(.96)}
+
+/* INTRO */
+.intro{text-align:center;margin-bottom:27px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--border2);background:#151515;
+  padding:7px 12px;border-radius:30px;
+  color:#aaa;font-size:9px;letter-spacing:1.5px;
+  margin-bottom:16px;
+}
+.dot{width:6px;height:6px;background:#91c6a2;border-radius:50%;box-shadow:0 0 9px #91c6a2}
+.intro h1{
+  font:700 clamp(34px,6vw,49px) var(--heading);
+  letter-spacing:-1.8px;
+  background:linear-gradient(180deg,#fff,#aaa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.intro p{color:#777;font-size:12px;line-height:1.7;margin-top:10px}
+.eligibility-note{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  max-width:510px;margin:17px auto 0;padding:12px 15px;
+  border:1px solid rgba(229,197,139,.18);border-radius:12px;
+  background:linear-gradient(120deg,rgba(229,197,139,.07),rgba(255,255,255,.025));
+  color:#aaa;font-size:10px;line-height:1.6;text-align:left;
+}
+.eligibility-note strong{color:#e5c58b;font-weight:700}
+.eligibility-icon{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(229,197,139,.13);
+  color:#e5c58b;font-weight:800;
+}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:24px}
+.stat-card{
+  min-width:0;padding:16px;border:1px solid var(--border);
+  border-radius:15px;background:linear-gradient(145deg,#191919,#101010);
+  transition:.25s;
+}
+.stat-card:active{transform:scale(.98)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.stat-label{font-size:10px;color:#888}
+.stat-icon{
+  width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;background:#252525;color:#bbb;
+}
+.stat-value{font:700 clamp(17px,3vw,24px) var(--heading);letter-spacing:-.5px}
+.stat-note{font-size:9px;color:#666;margin-top:5px}
+
+/* MY POSITION */
+.my-position{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:17px 19px;margin-bottom:26px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:17px;
+  background:radial-gradient(ellipse at right,rgba(255,255,255,.075),transparent 65%),linear-gradient(120deg,#1c1c1c,#111);
+  box-shadow:0 12px 35px rgba(0,0,0,.15);
+}
+.my-left{display:flex;align-items:center;gap:12px;min-width:0}
+.my-avatar{
+  width:44px;height:44px;flex-shrink:0;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#333,#171717 68%);
+  border:1px solid #484848;color:#e5e5e5;
+  font:800 16px var(--heading);box-shadow:0 8px 28px #0008;
+  overflow:hidden;
+}
+.my-avatar.has-photo{padding:0}
+.my-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.my-rank{
+  width:39px;height:39px;flex-shrink:0;border-radius:11px;
+  display:grid;place-items:center;background:#252525;
+  border:1px solid var(--border2);font:700 16px var(--heading);
+}
+.my-label{font-size:9px;color:#888;margin-bottom:4px;letter-spacing:.5px}
+.my-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-sub{font-size:9px;color:#777;margin-top:3px}
+.my-score{text-align:right;flex-shrink:0}
+.my-score-label{font-size:9px;color:#888;margin-bottom:5px}
+.my-score-value{font:700 17px var(--heading);color:#eee}
+
+/* PODIUM */
+.podium-section{
+  border:1px solid var(--border);border-radius:21px;
+  padding:26px 18px 0;overflow:hidden;margin-bottom:29px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.075),transparent 65%),linear-gradient(145deg,#151515,#0e0e0e);
+}
+.section-kicker{text-align:center;color:#777;font-size:9px;letter-spacing:2px;margin-bottom:30px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;max-width:570px;margin:auto}
+.person{flex:1;max-width:165px;min-width:0;text-align:center}
+.person.first{transform:translateY(-17px)}
+.avatar-wrap{width:59px;height:59px;position:relative;margin:0 auto 11px}
+.first .avatar-wrap{width:79px;height:79px}
+.avatar{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#333,#171717 68%);
+  border:1px solid #484848;color:#e5e5e5;
+  font:800 23px var(--heading);letter-spacing:-1px;
+  box-shadow:0 8px 28px #0008;
+}
+.first .avatar{border:2px solid var(--gold);box-shadow:0 0 0 5px rgba(229,197,139,.07),0 0 30px rgba(229,197,139,.12)}
+.second .avatar{border:2px solid #aaa}
+.third .avatar{border:2px solid #a17a5c}
+.crown{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:21px;color:var(--gold)}
+.medal{
+  position:absolute;right:-4px;bottom:-3px;
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;background:#292929;
+  border:2px solid #111;font-size:10px;font-weight:800;
+}
+.first .medal{background:var(--gold);color:#302719}
+.second .medal{background:#bbb;color:#222}
+.third .medal{background:#9c7559;color:white}
+.person-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.first .person-name{color:var(--gold);font-size:14px}
+.person-count{font:700 17px var(--heading);margin-top:5px}
+.person-caption{font-size:9px;color:#777;margin-top:3px}
+.podium-base{
+  height:90px;margin-top:15px;border:1px solid var(--border);
+  border-bottom:0;border-radius:11px 11px 0 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.012));
+  display:flex;justify-content:center;padding-top:15px;
+  font:800 27px var(--heading);color:#444;
+}
+.first .podium-base{height:125px;background:linear-gradient(180deg,rgba(229,197,139,.14),rgba(229,197,139,.02));border-color:rgba(229,197,139,.2);color:#8d7853}
+.third .podium-base{height:70px}
+.podium-footer{height:14px;margin:0 -18px;background:#101010;border-top:1px solid var(--border)}
+
+/* RANKING */
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.section-heading h2{font:600 19px var(--heading)}
+.section-heading span{font-size:10px;color:#777}
+.toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px}
+.periods{display:flex;gap:4px;padding:4px;background:#111;border:1px solid var(--border);border-radius:11px}
+.period-btn{border:0;background:transparent;color:#777;padding:9px 13px;border-radius:8px;font-size:10px;transition:.2s}
+.period-btn.active{background:linear-gradient(145deg,#eee,#aaa);color:#171717;font-weight:800}
+.search{
+  width:205px;height:39px;display:flex;align-items:center;gap:9px;
+  padding:0 12px;border:1px solid var(--border);border-radius:10px;
+  background:#111;color:#777;
+}
+.search:focus-within{border-color:#666}
+.search input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:11px}
+.search input::placeholder{color:#666}
+.ranking-card{border:1px solid var(--border);border-radius:17px;overflow:hidden;background:#111}
+.list-header,.rank-row{
+  display:grid;grid-template-columns:60px minmax(0,1fr) 155px 150px;
+  align-items:center;
+}
+.list-header{padding:14px 19px;border-bottom:1px solid var(--border);color:#666;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.list-header span:nth-child(n+3){text-align:right}
+.rank-row{padding:14px 19px;border-bottom:1px solid rgba(255,255,255,.045);transition:.2s;animation:fade .3s both}
+.rank-row:last-child{border-bottom:0}
+.rank-row:hover{background:rgba(255,255,255,.035)}
+.rank-no{font:700 14px var(--heading);color:#888}
+.user-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.user-avatar{width:37px;height:37px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#333,#171717 68%);color:#ddd;border:1px solid #414141;font:800 12px var(--heading)}
+.user-info{min-width:0}
+.user-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-tag{font-size:9px;color:#666;margin-top:3px}
+.you-badge{font-size:8px;color:#d7bd91;border:1px solid rgba(229,197,139,.2);border-radius:4px;padding:2px 5px;margin-left:5px}
+.count-cell{text-align:right;font-size:11px;color:#aaa;font-weight:600}
+.balance-cell{text-align:right}
+.balance-value{font:700 14px var(--heading)}
+.balance-caption{font-size:8px;color:#666;margin-top:3px;letter-spacing:.5px}
+.empty{display:none;text-align:center;padding:38px 15px;color:#777;font-size:11px}
+.footer{text-align:center;color:#555;font-size:9px;line-height:1.8;margin-top:30px}
+.footer strong{color:#888}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:600px){
+  body{padding:20px 13px 40px}
+  .header{margin-bottom:30px}
+  .brand-logo{width:39px;height:39px}
+  .back-btn{width:39px;padding:0;justify-content:center;font-size:0}
+  .stats{gap:7px}
+  .stat-card{padding:11px;border-radius:12px}
+  .stat-label{font-size:9px}
+  .stat-note{font-size:8px}
+  .stat-icon{width:26px;height:26px}
+  .my-position{padding:14px;gap:8px}
+  .my-avatar{width:38px;height:38px;font-size:13px}
+  .my-rank{width:34px;height:34px;font-size:14px}
+  .my-name{font-size:11px}
+  .my-score-value{font-size:14px}
+  .podium-section{padding:23px 10px 0}
+  .podium{gap:6px}
+  .avatar-wrap{width:51px;height:51px}
+  .first .avatar-wrap{width:69px;height:69px}
+  .person-name{font-size:10px}
+  .first .person-name{font-size:12px}
+  .person-count{font-size:14px}
+  .podium-base{height:75px}
+  .first .podium-base{height:105px}
+  .third .podium-base{height:59px}
+  .podium-footer{margin:0 -10px}
+  .toolbar{flex-direction:column}
+  .periods{width:100%;justify-content:space-between}
+  .period-btn{flex:1;padding:9px 4px;font-size:9px}
+  .search{width:100%}
+  .list-header,.rank-row{grid-template-columns:34px minmax(0,1fr) 85px 90px;padding-left:11px;padding-right:11px}
+  .list-header{font-size:8px}
+  .user-cell{gap:7px}
+  .user-avatar{width:31px;height:31px;border-radius:9px;font-size:10px}
+  .user-name{font-size:10px}
+  .user-tag{font-size:8px}
+  .count-cell{font-size:9px}
+  .balance-value{font-size:11px}
+  .balance-caption{font-size:7px}
+}
+@media(max-width:370px){
+  .list-header,.rank-row{grid-template-columns:27px minmax(0,1fr) 65px 75px;padding-left:8px;padding-right:8px}
+  .user-avatar{width:27px;height:27px;font-size:9px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <div class="brand">
+    <img class="brand-logo" src="https://files.catbox.moe/js8h6k.jpeg" alt="MailZen">
+    <div>
+      <div class="brand-name">MailZen</div>
+      <div class="brand-sub">LEADERBOARD</div>
+    </div>
+  </div>
+  <button class="back-btn" onclick="history.back()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg> Kembali</button>
+</header>
+
+<section class="intro">
+  <div class="eyebrow"><span class="dot"></span> COMMUNITY RANKING</div>
+  <h1>Top Performers.</h1>
+  <p>Apresiasi untuk para kontributor terbaik<br>di komunitas MailZen.</p>
+  <div class="eligibility-note">
+    <span class="eligibility-icon">✓</span>
+    <span>Untuk masuk leaderboard, akun wajib memiliki minimal <strong>10 setoran</strong> yang sudah <strong>disetujui</strong>.</span>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Setoran Disetujui</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+    </div>
+    <div class="stat-value" id="totalApproved">0</div>
+    <div class="stat-note">Total setoran seluruh kontributor</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Peringkat Kamu</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 5 4 5-8 5 8 5-4-2 12H4L2 8Z"/><path d="M4 20h16"/></svg></span>
+    </div>
+    <div class="stat-value" id="myRankStat">—</div>
+    <div class="stat-note">Posisi saat ini</div>
+  </div>
+</section>
+
+<!-- POSISI USER: TERPISAH DI ATAS PODIUM -->
+<section class="my-position">
+  <div class="my-left">
+    <div id="myAvatar" class="my-avatar" role="img" aria-label="Avatar akun kamu">U</div>
+    <div class="my-rank" id="myRank">—</div>
+    <div style="min-width:0">
+      <div class="my-label">POSISI KAMU SAAT INI</div>
+      <div class="my-name" id="myName">Memuat profil...</div>
+      <div class="my-sub" id="myApproved">0 setoran disetujui</div>
+    </div>
+  </div>
+  <div class="my-score">
+    <div class="my-score-label">TOTAL PENDAPATAN</div>
+    <div class="my-score-value" id="myBalance">Rp0</div>
+  </div>
+</section>
+
+<!-- PODIUM -->
+<section class="podium-section">
+  <div class="section-kicker">HALL OF FAME · TOP 3</div>
+  <div class="podium" id="podium"></div>
+  <div class="podium-footer"></div>
+</section>
+
+<section>
+  <div class="section-heading">
+    <h2>Ranking List</h2>
+    <span id="resultCount">0 kontributor</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="periods">
+      <button class="period-btn active" data-period="weekly">Mingguan</button>
+      <button class="period-btn" data-period="monthly">Bulanan</button>
+      <button class="period-btn" data-period="all">Sepanjang Waktu</button>
+    </div>
+    <label class="search">
+      <span aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+      <input id="searchInput" type="search" placeholder="Cari username...">
+    </label>
+  </div>
+
+  <div class="ranking-card">
+    <div class="list-header">
+      <span>Rank</span>
+      <span>Kontributor</span>
+      <span>Total Setoran</span>
+      <span>Total Pendapatan</span>
+    </div>
+    <div id="rankingList"></div>
+    <div class="empty" id="emptyState">Tidak ada kontributor ditemukan.</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <strong>MAILZEN LEADERBOARD</strong><br>
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js"></script>
+<script>
+/*
+  DATA DEMO LEADERBOARD MAILZEN
+  Seluruh akun di bawah adalah data contoh lokal.
+  Nilai saldo dihitung dari setoran disetujui x Rp4.000.
+  Data demo tiap periode dibuat berbeda sebagai simulasi. Akun @rezaladesh menjadi peringkat #1 sepanjang masa.
+*/
+let currentUserId = window.mailzenCurrentUserId || "demo-09";
+let activePeriod = "weekly";
+let searchTerm = "";
+
+const leaderboardData = {
+  weekly: [
+    {id:"demo-01",username:"@fadilwota",avatar_url:null,approved:78,balance:312000},
+    {id:"demo-02",username:"@ahmadskuy",avatar_url:null,approved:72,balance:288000},
+    {id:"demo-03",username:"@rizkyontop",avatar_url:null,approved:69,balance:276000},
+    {id:"demo-04",username:"@fajargacor",avatar_url:null,approved:65,balance:260000},
+    {id:"demo-05",username:"@dimasxzy",avatar_url:null,approved:62,balance:248000},
+    {id:"demo-06",username:"@andixyz",avatar_url:null,approved:59,balance:236000},
+    {id:"demo-07",username:"@budihealing",avatar_url:null,approved:55,balance:220000},
+    {id:"demo-08",username:"@agusaja",avatar_url:null,approved:52,balance:208000},
+    {id:"demo-09",username:"@rezaladesh",avatar_url:null,approved:46,balance:184000},
+    {id:"demo-10",username:"@rianop",avatar_url:null,approved:44,balance:176000},
+    {id:"demo-11",username:"@adityapw",avatar_url:null,approved:41,balance:164000},
+    {id:"demo-12",username:"@ilhamvibes",avatar_url:null,approved:39,balance:156000},
+    {id:"demo-13",username:"@arifgaming",avatar_url:null,approved:36,balance:144000},
+    {id:"demo-14",username:"@rafikeren",avatar_url:null,approved:34,balance:136000},
+    {id:"demo-15",username:"@bagaslow",avatar_url:null,approved:31,balance:124000},
+    {id:"demo-16",username:"@yogastyle",avatar_url:null,approved:29,balance:116000},
+    {id:"demo-17",username:"@aldicuy",avatar_url:null,approved:27,balance:108000},
+    {id:"demo-18",username:"@farhan.exe",avatar_url:null,approved:25,balance:100000},
+    {id:"demo-19",username:"@nandawow",avatar_url:null,approved:23,balance:92000},
+    {id:"demo-20",username:"@putr4aja",avatar_url:null,approved:21,balance:84000},
+    {id:"demo-21",username:"@siticantik",avatar_url:null,approved:19,balance:76000},
+    {id:"demo-22",username:"@nurulcloud",avatar_url:null,approved:17,balance:68000},
+    {id:"demo-23",username:"@dewimoon",avatar_url:null,approved:16,balance:64000},
+    {id:"demo-24",username:"@auliacore",avatar_url:null,approved:15,balance:60000},
+    {id:"demo-25",username:"@putriii",avatar_url:null,approved:14,balance:56000},
+    {id:"demo-26",username:"@intanmode",avatar_url:null,approved:13,balance:52000},
+    {id:"demo-27",username:"@fitriglow",avatar_url:null,approved:12,balance:48000},
+    {id:"demo-28",username:"@nadiavibes",avatar_url:null,approved:10,balance:40000}
+  ],
+  monthly: [
+    {id:"demo-01",username:"@fadilwota",avatar_url:null,approved:118,balance:472000},
+    {id:"demo-02",username:"@ahmadskuy",avatar_url:null,approved:112,balance:448000},
+    {id:"demo-03",username:"@rizkyontop",avatar_url:null,approved:105,balance:420000},
+    {id:"demo-04",username:"@fajargacor",avatar_url:null,approved:101,balance:404000},
+    {id:"demo-05",username:"@dimasxzy",avatar_url:null,approved:96,balance:384000},
+    {id:"demo-06",username:"@andixyz",avatar_url:null,approved:92,balance:368000},
+    {id:"demo-07",username:"@budihealing",avatar_url:null,approved:87,balance:348000},
+    {id:"demo-08",username:"@agusaja",avatar_url:null,approved:82,balance:328000},
+    {id:"demo-09",username:"@rezaladesh",avatar_url:null,approved:76,balance:304000},
+    {id:"demo-10",username:"@rianop",avatar_url:null,approved:73,balance:292000},
+    {id:"demo-11",username:"@adityapw",avatar_url:null,approved:69,balance:276000},
+    {id:"demo-12",username:"@ilhamvibes",avatar_url:null,approved:65,balance:260000},
+    {id:"demo-13",username:"@arifgaming",avatar_url:null,approved:61,balance:244000},
+    {id:"demo-14",username:"@rafikeren",avatar_url:null,approved:58,balance:232000},
+    {id:"demo-15",username:"@bagaslow",avatar_url:null,approved:55,balance:220000},
+    {id:"demo-16",username:"@yogastyle",avatar_url:null,approved:52,balance:208000},
+    {id:"demo-17",username:"@aldicuy",avatar_url:null,approved:49,balance:196000},
+    {id:"demo-18",username:"@farhan.exe",avatar_url:null,approved:46,balance:184000},
+    {id:"demo-19",username:"@nandawow",avatar_url:null,approved:43,balance:172000},
+    {id:"demo-20",username:"@putr4aja",avatar_url:null,approved:40,balance:160000},
+    {id:"demo-21",username:"@siticantik",avatar_url:null,approved:37,balance:148000},
+    {id:"demo-22",username:"@nurulcloud",avatar_url:null,approved:34,balance:136000},
+    {id:"demo-23",username:"@dewimoon",avatar_url:null,approved:31,balance:124000},
+    {id:"demo-24",username:"@auliacore",avatar_url:null,approved:28,balance:112000},
+    {id:"demo-25",username:"@putriii",avatar_url:null,approved:25,balance:100000},
+    {id:"demo-26",username:"@intanmode",avatar_url:null,approved:22,balance:88000},
+    {id:"demo-27",username:"@fitriglow",avatar_url:null,approved:18,balance:72000},
+    {id:"demo-28",username:"@nadiavibes",avatar_url:null,approved:14,balance:56000}
+  ],
+  all: [
+    {id:"demo-01",username:"@fadilwota",avatar_url:null,approved:196,balance:784000},
+    {id:"demo-02",username:"@ahmadskuy",avatar_url:null,approved:183,balance:732000},
+    {id:"demo-03",username:"@rizkyontop",avatar_url:null,approved:176,balance:704000},
+    {id:"demo-04",username:"@fajargacor",avatar_url:null,approved:169,balance:676000},
+    {id:"demo-05",username:"@dimasxzy",avatar_url:null,approved:162,balance:648000},
+    {id:"demo-06",username:"@andixyz",avatar_url:null,approved:155,balance:620000},
+    {id:"demo-07",username:"@budihealing",avatar_url:null,approved:149,balance:596000},
+    {id:"demo-08",username:"@agusaja",avatar_url:null,approved:143,balance:572000},
+    {id:"demo-09",username:"@rezaladesh",avatar_url:null,approved:258,balance:1032000},
+    {id:"demo-10",username:"@rianop",avatar_url:null,approved:136,balance:544000},
+    {id:"demo-11",username:"@adityapw",avatar_url:null,approved:129,balance:516000},
+    {id:"demo-12",username:"@ilhamvibes",avatar_url:null,approved:123,balance:492000},
+    {id:"demo-13",username:"@arifgaming",avatar_url:null,approved:117,balance:468000},
+    {id:"demo-14",username:"@rafikeren",avatar_url:null,approved:111,balance:444000},
+    {id:"demo-15",username:"@bagaslow",avatar_url:null,approved:105,balance:420000},
+    {id:"demo-16",username:"@yogastyle",avatar_url:null,approved:99,balance:396000},
+    {id:"demo-17",username:"@aldicuy",avatar_url:null,approved:93,balance:372000},
+    {id:"demo-18",username:"@farhan.exe",avatar_url:null,approved:87,balance:348000},
+    {id:"demo-19",username:"@nandawow",avatar_url:null,approved:81,balance:324000},
+    {id:"demo-20",username:"@putr4aja",avatar_url:null,approved:75,balance:300000},
+    {id:"demo-21",username:"@siticantik",avatar_url:null,approved:69,balance:276000},
+    {id:"demo-22",username:"@nurulcloud",avatar_url:null,approved:63,balance:252000},
+    {id:"demo-23",username:"@dewimoon",avatar_url:null,approved:57,balance:228000},
+    {id:"demo-24",username:"@auliacore",avatar_url:null,approved:51,balance:204000},
+    {id:"demo-25",username:"@putriii",avatar_url:null,approved:45,balance:180000},
+    {id:"demo-26",username:"@intanmode",avatar_url:null,approved:39,balance:156000},
+    {id:"demo-27",username:"@fitriglow",avatar_url:null,approved:33,balance:132000},
+    {id:"demo-28",username:"@nadiavibes",avatar_url:null,approved:27,balance:108000}
+  ]
+};
+
+const formatNumber = n => new Intl.NumberFormat("id-ID").format(n || 0);
+const formatMoney = n => "Rp" + formatNumber(n || 0);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function initials(username) {
+  const clean = String(username || "user").replace(/^@/,"").trim();
+  return escapeHTML((clean.charAt(0) || "U").toUpperCase());
+}
+
+function avatarHTML(url, username, className) {
+  // Jika database menyediakan avatar_url dari profil, tampilkan foto profil.
+  // Jika kosong, gunakan inisial username dengan gaya obsidian.
+  if (url) {
+    return `<img class="${className}" src="${escapeHTML(url)}" alt="Avatar ${escapeHTML(username || "user")}" loading="lazy">`;
+  }
+  return `<div class="${className}" role="img" aria-label="Avatar ${escapeHTML(username || "user")}">${initials(username)}</div>`;
+}
+
+function getData() {
+  // Hanya akun dengan minimal 10 setoran yang sudah disetujui yang masuk ranking.
+  return [...(leaderboardData[activePeriod] || [])]
+    .filter(user => Number(user.approved || 0) >= 10)
+    .sort((a,b)=>b.approved-a.approved);
+}
+
+function renderPodium(data) {
+  const podiumEl = document.getElementById("podium");
+  if (!podiumEl) return;
+  const top = data.slice(0,3);
+  const positions = [
+    {rank:2,cls:"second"},
+    {rank:1,cls:"first"},
+    {rank:3,cls:"third"}
+  ];
+  const ordered = [top[1],top[0],top[2]];
+  podiumEl.innerHTML = ordered.map((user,i)=>{
+    if(!user) return "";
+    const p = positions[i];
+    return `
+      <div class="person ${p.cls}">
+        <div class="avatar-wrap">
+          ${p.rank===1?'<div class="crown" aria-label="Juara pertama">♛</div>':""}
+          ${avatarHTML(user.avatar_url,user.username,"avatar")}
+          <div class="medal">${p.rank}</div>
+        </div>
+        <div class="person-name">${escapeHTML(user.username)}</div>
+        <div class="person-count">${formatNumber(user.approved)}</div>
+        <div class="person-caption">Setoran disetujui</div>
+        <div class="person-count" style="font-size:12px;color:#aaa">${formatMoney(user.balance)}</div>
+        <div class="person-caption">Total pendapatan</div>
+        <div class="podium-base">0${p.rank}</div>
+      </div>`;
+  }).join("");
+}
+
+function render() {
+  const data = getData();
+  const filtered = data.filter(u=>
+    (u.username||"").toLowerCase().includes(searchTerm)
+  );
+
+  document.getElementById("rankingList").innerHTML = filtered.map(user=>{
+    const rank = data.findIndex(u=>u.id===user.id)+1;
+    const isMe = user.id===currentUserId;
+    return `
+      <div class="rank-row">
+        <div class="rank-no">${String(rank).padStart(2,"0")}</div>
+        <div class="user-cell">
+          ${avatarHTML(user.avatar_url,user.username,"user-avatar")}
+          <div class="user-info">
+            <div class="user-name">${escapeHTML(user.username)}${isMe?'<span class="you-badge">YOU</span>':""}</div>
+          </div>
+        </div>
+        <div class="count-cell">${formatNumber(user.approved)}</div>
+        <div class="balance-cell">
+          <div class="balance-value">${formatMoney(user.balance)}</div>
+          <div class="balance-caption">TOTAL PENDAPATAN</div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("emptyState").style.display = filtered.length?"none":"block";
+  document.getElementById("resultCount").textContent = filtered.length+" kontributor";
+
+  const me = data.find(u=>u.id===currentUserId);
+  const myRank = me?data.indexOf(me)+1:"—";
+  document.getElementById("myRank").textContent = me?"#"+myRank:"—";
+  document.getElementById("myRankStat").textContent = me?"#"+myRank:"—";
+  document.getElementById("myName").textContent = me?me.username:"Akun kamu";
+  const myAvatarEl = document.getElementById("myAvatar");
+  const profileAvatarUrl = me?.avatar_url || window.mailzenProfile?.avatar_url || null;
+  if (profileAvatarUrl) {
+    myAvatarEl.innerHTML = `<img src="${escapeHTML(profileAvatarUrl)}" alt="Avatar akun kamu">`;
+    myAvatarEl.classList.add("has-photo");
+  } else {
+    myAvatarEl.textContent = initials(me?.username || window.mailzenProfile?.username || "User");
+    myAvatarEl.classList.remove("has-photo");
+  }
+  document.getElementById("myApproved").textContent = formatNumber(me?.approved||0)+" setoran disetujui";
+  document.getElementById("myBalance").textContent = formatMoney(me?.balance||0);
+
+  const totalApprovedEl = document.getElementById("totalApproved");
+  if (totalApprovedEl) {
+    totalApprovedEl.textContent =
+      formatNumber(data.reduce((sum,u)=>sum+(u.approved||0),0));
+  }
+
+  // Render podium independently from optional statistic elements.
+  renderPodium(data);
+}
+
+document.querySelectorAll(".period-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".period-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    activePeriod = btn.dataset.period;
+    render();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input",e=>{
+  searchTerm = e.target.value.toLowerCase().trim();
+  render();
+});
+
+// Titik integrasi database: data produksi dapat dimasukkan melalui fungsi ini.
+function setLeaderboardData(data,userId,profile) {
+  Object.assign(leaderboardData, data || {});
+  if (userId) { window.mailzenCurrentUserId = userId; currentUserId = userId; }
+  if (profile) window.mailzenProfile = profile;
+  render();
+}
+
+render();
+</script>
+
+<script>
+(async () => {
+  try {
+    const { data: auth, error: authError } = await window.mz.sb.auth.getUser();
+    if (authError || !auth?.user) {
+      window.location.replace('/login.html?next=/leaderboard.html');
+      return;
+    }
+    const uid = auth.user.id;
+    const { data: profile } = await window.mz.sb.from('profiles').select('id,full_name,email,avatar_url').eq('id', uid).single();
+    const periods = ['weekly', 'monthly', 'all'];
+    const results = await Promise.all(periods.map((period) => window.mz.sb.rpc('get_leaderboard', { p_period: period })));
+    const failed = results.find((result) => result.error);
+    if (failed) throw failed.error;
+    const production = Object.fromEntries(periods.map((period, index) => [period, results[index].data || []]));
+    setLeaderboardData(production, uid, profile || { id: uid, full_name: auth.user.email || 'User' });
+  } catch (error) {
+    console.error('[leaderboard] gagal memuat data produksi:', error);
+    const note = document.querySelector('.intro p');
+    if (note) note.textContent = 'Data leaderboard belum dapat dimuat. Silakan muat ulang halaman.';
+  }
+})();
+</script>
+</body>
+</html>
