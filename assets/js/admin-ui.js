@@ -57,8 +57,8 @@
     const pend = db.submissions.filter((x) => x.status === "pending");
     const byUser = new Map(); pend.forEach((x) => { const k = x.user_id || "-"; byUser.set(k, (byUser.get(k) || []).concat(x)); });
     $("ov-queue").innerHTML = byUser.size ? [...byUser.values()].sort((a, b) => a.at(-1).date - b.at(-1).date).slice(0, 8).map((rows) => `<div class="queue-row split">${userCell(rows[0].user)}<span>${rows.length} email</span></div>`).join("") : empty("Tidak ada setoran pending", "Semua setoran sudah diproses.");
-    const LABEL = { approve_submission: "Setujui setoran", reject_submission: "Tolak setoran", approve_withdrawal: "ACC penarikan", reject_withdrawal: "Tolak penarikan + refund", block_user: "Blokir user", unblock_user: "Buka blokir", adjust_balance: "Koreksi saldo", delete_user: "Hapus akun", update_settings: "Ubah pengaturan", save_announcements: "Simpan pengumuman", send_password_reset: "Kirim reset password" };
-    $("ov-activity").innerHTML = db.audit.length ? db.audit.map((a) => `<div class="split"><span>${esc(LABEL[a.action] || a.action)}${a.details?.email ? ` · <span class="muted">${esc(a.details.email)}</span>` : ""}</span><span class="muted">${esc(fmtDateTime(a.created_at))}</span></div>`).join("") : empty("Belum ada aktivitas");
+    const availableStock = (db.stock || []).filter((x) => x.status === "available").length;
+    $("ov-stock").innerHTML = `<div class="split"><span>Gmail tersedia</span><strong>${availableStock}</strong></div><div class="split"><span>Total stok</span><span class="muted">${(db.stock || []).length}</span></div>`;
     const days = [...Array(7)].map((_, i) => wibDate(Date.now() - (6 - i) * 864e5));
     const counts = days.map((d) => db.submissions.filter((x) => x.wib === d).length); const max = Math.max(1, ...counts);
     $("ov-chart").innerHTML = days.map((d, i) => `<div class="bar" title="${d}: ${counts[i]} email"><b>${counts[i]}</b><i style="height:${(counts[i] / max) * 100}%"></i><span>${d.slice(5)}</span></div>`).join("");
@@ -154,6 +154,18 @@
   };
   document.querySelectorAll("[data-recap]").forEach((b) => b.addEventListener("click", () => { recapDate = b.dataset.recap === "today" ? wibDate() : wibDate(Date.now() - 864e5); renderRecap(A.db); }));
   $("recap-date").addEventListener("change", (e) => { recapDate = e.target.value || wibDate(); renderRecap(A.db); });
+
+  // ================= Stok Gmail =================
+  const renderStock = (db) => {
+    const rows = db.stock || [];
+    $("stock-list").innerHTML = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
+  };
+  const saveStock = () => withLoading(document.querySelector('[data-act="stock-save"]'), "Menyimpan…", async () => {
+    const rows = $("stock-input").value.split(/\r?\n/).map((line) => { const [email, ...pw] = line.split("|"); return { email: (email || "").trim().toLowerCase(), password: pw.join("|").trim() }; }).filter((x) => x.email);
+    if (!rows.length || rows.some((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.email) || !x.password)) return toast("warning", "Isi setiap baris dengan email|password yang valid.");
+    try { const count = await A.addGmailStock(rows); $("stock-input").value = ""; $("stock-status").textContent = `${count || rows.length} stok disimpan.`; toast("success", "Stok Gmail tersimpan."); await A.refreshAfterAction(); } catch (e) { toast("error", "Gagal menyimpan stok: " + e.message); }
+  });
+  $("stock-input")?.addEventListener("input", () => { $("stock-status").textContent = ""; });
 
   // ================= Penarikan =================
   const renderWithdrawals = (db) => {
@@ -254,6 +266,7 @@
     if (act === "refresh") return withLoading(a, "Memuat…", async () => { try { await A.refresh(); toast("success", "Data diperbarui."); } catch (err) { toast("error", "Gagal memuat: " + err.message); } });
     if (act === "logout") return withLoading(a, "Keluar…", () => A.logout());
     if (act === "user-mode") return (window.location.href = CONFIG.PAGES.app);
+    if (act === "stock-save") return saveStock();
     if (act === "bulk-approve") return bulkFromEmails("approve");
     if (act === "bulk-reject") return bulkFromEmails("reject");
     if (act === "recap-copy") { const v2 = $(a.dataset.which === "pending" ? "recap-pending" : "recap-accepted").value; if (!v2) return toast("warning", "Belum ada email untuk disalin."); return copy(v2, `${v2.split("\n").length} email disalin.`); }
@@ -263,7 +276,7 @@
     if (act === "ann-add") { annDraft.push({ title: "", body: "", is_active: true }); settingsDirty = true; renderAnn(); }
   });
 
-  const renderAll = (db) => { if (!db) return; renderOverview(db); renderDeposits(db); renderRecap(db); renderWithdrawals(db); renderUsers(db); fillSettings(db); };
+  const renderAll = (db) => { if (!db) return; renderOverview(db); renderDeposits(db); renderRecap(db); renderStock(db); renderWithdrawals(db); renderUsers(db); fillSettings(db); };
   A.subscribe(renderAll);
 
   (async () => {

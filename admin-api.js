@@ -19,7 +19,7 @@
     reward_rate: Number(s.reward_rate || 0), captcha_rate: Number(s.captcha_rate || 0), min_withdrawal: Number(s.min_withdrawal || 0),
     withdrawal_fee: Number(s.withdrawal_fee || 0), daily_limit: Number(s.daily_limit || 0), batch_limit: Number(s.batch_limit || 1),
     deposit_open: s.deposit_open !== false, withdraw_open: s.withdraw_open !== false, captcha_enabled: s.captcha_enabled === true });
-  const normalize = ({ profiles, submissions, withdrawals, settings, announcements, audit, stats }) => {
+  const normalize = ({ profiles, submissions, withdrawals, settings, announcements, audit, stats, stock }) => {
     const users = (profiles || []).map((p) => ({ ...p, balance: Number(p.balance || 0), name: p.full_name || p.email?.split("@")[0] || "-", blocked: p.is_blocked === true }));
     const byId = new Map(users.map((u) => [u.id, u]));
     const subs = (submissions || []).map((r) => ({ ...r, rate: Number(r.rate || 0), reward: Number(r.reward || 0), date: Date.parse(r.created_at) || 0, wib: wibDate(r.created_at), user: byId.get(r.user_id) || null }));
@@ -32,7 +32,7 @@
       u.withdrawn = myW.filter((w) => w.status === "approved").reduce((a, w) => a + w.amount, 0);
       u.pendingWd = myW.filter((w) => w.status === "pending").reduce((a, w) => a + w.amount, 0);
     });
-    return { users, submissions: subs, withdrawals: wds, settings: normalizeSettings(settings), announcements: announcements || [], audit: audit || [], stats: stats || {} };
+    return { users, submissions: subs, withdrawals: wds, settings: normalizeSettings(settings), announcements: announcements || [], audit: audit || [], stats: stats || {}, stock: stock || [] };
   };
 
   // ---------------- State admin ----------------
@@ -54,7 +54,7 @@
     if (refreshInFlight) return refreshInFlight;
     const mySeq = ++seq;
     refreshInFlight = (async () => {
-      const [profiles, submissions, withdrawals, settings, announcements, audit, stats] = await Promise.all([
+      const [profiles, submissions, withdrawals, settings, announcements, audit, stats, stock] = await Promise.all([
         fetchAllRows("admin/profiles", () => sb.from("profiles").select("*").order("created_at", { ascending: false })),
         fetchAllRows("admin/submissions", () => sb.from("email_submissions").select("*").order("created_at", { ascending: false })),
         fetchAllRows("admin/withdrawals", () => sb.from("withdrawals").select("*").order("created_at", { ascending: false })),
@@ -62,11 +62,12 @@
         request("admin/announcements", () => sb.from("announcements").select("*").order("sort_order"), { read: true }),
         request("admin/audit", () => sb.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(15), { read: true }),
         request("admin/stats", () => sb.rpc("admin_dashboard_stats"), { read: true }),
+        fetchAllRows("admin/gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,assigned_to,generated_at,submitted_at,created_at").order("created_at", { ascending: false })).catch(() => []),
       ]);
       if (mySeq < applied) return; // hasil lama tidak menimpa hasil lebih baru
       applied = mySeq; lastSync = new Date();
       const pendingToggles = db?.pendingToggles || {};
-      db = normalize({ profiles, submissions, withdrawals, settings, announcements, audit, stats });
+      db = normalize({ profiles, submissions, withdrawals, settings, announcements, audit, stats, stock });
       // jangan timpa toggle yang sedang disimpan (optimistic)
       Object.entries(pendingToggles).forEach(([k, v]) => (db.settings[k] = v));
       db.pendingToggles = pendingToggles;
@@ -142,6 +143,8 @@
     catch (e) { delete db.pendingToggles[key]; db.settings[key] = prev; notify(); throw e; }
   };
   const saveAnnouncements = (items) => request("ann-save", () => sb.rpc("admin_save_announcements", { p_items: items }));
+  const addGmailStock = (rows) => request("stock-save", () => sb.rpc("admin_add_gmail_stock", { p_rows: rows }));
+
 
   // ---------------- Realtime + polling ----------------
   let channel = null;
@@ -174,6 +177,6 @@
     approveSubmission, rejectSubmission, runBulk, idsFromEmails, isProcessing: (id) => processing.has(id),
     approveWithdrawal, rejectWithdrawal,
     setBlocked, adjustBalance, deleteUser, sendPasswordReset, userTransactions,
-    saveSettings, toggleSetting, saveAnnouncements, logout,
+    saveSettings, toggleSetting, saveAnnouncements, addGmailStock, logout,
   };
 })();

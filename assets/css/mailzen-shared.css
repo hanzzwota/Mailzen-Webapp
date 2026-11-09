@@ -51,3 +51,9 @@ body:not(.mz-booting) .mz-boot{opacity:0;pointer-events:none}
 .support-list{display:grid;gap:10px;margin-top:14px}
 .support-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;border:1px solid #ffffff22;background:linear-gradient(145deg,#2b303a,#14171d);color:#f1f3f6;text-decoration:none;font-weight:700}
 @media(prefers-reduced-motion:reduce){.mz-toast,.mz-boot,.mz-boot-mark{transition:none;animation:none}}
+
+
+/* Focus/tap treatment: minimal, neutral, tanpa highlight biru. */
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 1px solid #aeb7c2; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }

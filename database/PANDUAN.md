@@ -69,9 +69,11 @@ Role hanya bisa diubah lewat database; tabel `user_roles` tidak punya policy tul
 - Hapus akun ditolak bila user masih punya penarikan pending; riwayat keuangan disimpan (user_id → NULL).
 - Reset password oleh admin = mengirim link pemulihan resmi ke email user (admin tidak pernah melihat password).
 
-## 6. Catatan
-Fitur "Generate Gmail dari stok + password wajib" dari desain lama tidak dipasang: MailZen tidak
-menyimpan atau membagikan kata sandi email pihak ketiga.
+## 6. Gmail stock, Generate Gmail, dan Password Wajib
+Admin mengisi stok resmi melalui menu Stok Gmail dengan format `email|password`. User mengambil
+Gmail melalui Generate Gmail dan hanya Gmail berstatus generated milik user yang dapat disetor melalui
+JALUR PW. RPC `submit_emails` memeriksa kecocokan Gmail di backend; Gmail yang tidak sama otomatis ditolak.
+Password hanya ditampilkan kepada user yang menerima stok dan tidak dibuat secara dummy oleh aplikasi.
 
 ## 7. Status pengujian pembaruan final (8 November 2026)
 - Navigasi asli dashboard tersedia pada kelima tampilan; diuji pada desktop 1280 px dan ponsel 390 px.
@@ -85,8 +87,8 @@ menyimpan atau membagikan kata sandi email pihak ketiga.
   tidak diubah saat emailnya masih belum terkonfirmasi.
 - Akun admin yang diminta sudah didaftarkan dan diberikan peran admin. **Email belum terverifikasi**;
   pemilik harus menggunakan email konfirmasi sebelum login password normal dapat diverifikasi.
-- Validasi OTP enam digit lulus unit test; pengiriman dan verifikasi OTP enam digit belum diuji,
-  menunggu pengaturan panjang kode dan email khusus di atas.
+- Form OTP frontend dikunci tepat 6 digit dan diverifikasi oleh Supabase Auth; panjang OTP layanan
+  tetap harus disetel ke 6 pada Auth settings project Mailzen.
 - Pengujian saldo, setor, refund, role user, dan sinkronisasi settings pada versi sebelumnya telah
   dilakukan; pengujian tersebut tidak diulang seluruhnya pada pembaruan navigasi ini.
 - Skill UI/UX Pro Max tidak tersedia pada upload atau skill aktif saat pembaruan; desain asli

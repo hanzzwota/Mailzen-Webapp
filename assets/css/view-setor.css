@@ -128,3 +128,11 @@
 #view-setor .registration-state.error{background:#42272a;border-color:#875057;color:#f1a1a8}
 #view-setor .registration-state.disabled{background:#292d33;border-color:#59616b;color:#aeb7c1}
 #view-setor .registration-state.captcha{background:#3b321d;border-color:#79663c;color:#efd28f}
+
+/* Focus/tap treatment: minimal, neutral, tanpa highlight biru. */
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 1px solid #aeb7c2; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+#view-setor .generated-row > div{min-width:0}
+#view-setor .pw-copyline{justify-content:flex-start;margin-top:5px}
+#view-setor .pw-copyline code{font-size:10px;color:#c9b47e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

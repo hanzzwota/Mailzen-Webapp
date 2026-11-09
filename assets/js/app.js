@@ -112,17 +112,24 @@
   };
 
   // ================= Setor =================
-  let route_ = "PW";
+  let route_ = "PW", generateQty = 1;
+  const renderGenerated = () => {
+    const rows = API.state.generatedGmails || [];
+    $("generated-card").hidden = !rows.length;
+    $("generated-count").textContent = rows.length;
+    $("generated-list").innerHTML = rows.map((r) => `<div class="generated-row"><div><button class="generated-email" type="button" data-copy-generated="${esc(r.email)}">${esc(r.email)}</button><div class="pw-copyline"><code>Password Wajib: ${esc(r.password || "—")}</code><button class="copy-password" type="button" data-copy-password="${esc(r.password || "")}">Salin PW</button></div></div><button class="copy-one" type="button" data-copy-generated="${esc(r.email)}" aria-label="Salin ${esc(r.email)}">⧉</button><span class="state-pill">${esc(r.status)}</span></div>`).join("");
+  };
   const parseEmails = () => [...new Set($("gmail-list").value.split(/[\r\n,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
   const updateSendState = () => {
     const s = settings(), dv = API.derived(), list = parseEmails();
     $("line-count").textContent = list.length;
     const overBatch = list.length > s.batchLimit, overDaily = list.length > dv.remainingToday;
     $("setor-limit").textContent = overBatch ? `Maks ${s.batchLimit}/pengajuan` : overDaily ? `Sisa limit hari ini ${dv.remainingToday}` : `Maks ${s.batchLimit}/pengajuan`;
-    const ok = s.depositOpen && list.length > 0 && !overBatch && !overDaily;
+    const ok = s.depositOpen && route_ === "PW" && list.length > 0 && !overBatch && !overDaily;
     $("send-btn").disabled = !ok; $("send-btn").style.opacity = ok ? 1 : 0.55;
   };
   const renderSetor = () => {
+    renderGenerated();
     const s = settings(), dv = API.derived();
     $("setor-closed").hidden = s.depositOpen;
     $("setor-closed-reason").textContent = s.depositClosedReason || "Layanan setor sedang ditutup oleh admin.";
@@ -133,7 +140,7 @@
     $("type-captcha").disabled = !s.captchaOpen; $("captcha-off").hidden = s.captchaOpen;
     if (!s.captchaOpen && route_ === "CAPTCHA") route_ = "PW";
     $("type-pw").classList.toggle("active", route_ === "PW"); $("type-captcha").classList.toggle("active", route_ === "CAPTCHA");
-    $("setor-info").firstChild.textContent = `${route_ === "PW" ? "Jalur Standar" : "CAPTCHA"} : ${rupiah(route_ === "PW" ? s.rate : s.captchaRate)} per email jika di-ACC`;
+    $("setor-info").firstChild.textContent = `${route_ === "PW" ? "JALUR PW (PW WAJIB)" : "CAPTCHA"} : ${rupiah(route_ === "PW" ? s.rate : s.captchaRate)} per email jika di-ACC`;
     $("setor-estimate").textContent = s.reviewEstimate;
     $("rules-list").innerHTML = (s.rules.length ? s.rules : ["Belum ada rules dari admin."]).map((r, i) => `<div class="rule"><span class="num">${i + 1}</span><div><span>${esc(r)}</span></div></div>`).join("");
     updateSendState();
@@ -141,11 +148,17 @@
   [$("type-pw"), $("type-captcha")].forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { route_ = b.dataset.route; renderSetor(); } }));
   $("gmail-list").addEventListener("input", updateSendState);
   $("open-rules").addEventListener("click", () => $("rules-overlay").classList.add("open"));
+  document.querySelectorAll("#generate-qty [data-qty]").forEach((b) => b.addEventListener("click", () => { generateQty = Number(b.dataset.qty); document.querySelectorAll("#generate-qty .qty").forEach((x) => x.classList.toggle("selected", x === b)); }));
+  $("generate-gmail").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengambil Gmail…", async () => { try { await API.generateGmails(generateQty); renderGenerated(); toast("success", `${generateQty} Gmail berhasil digenerate.`); } catch (err) { toast("error", "Generate Gmail gagal: " + err.message); } }));
+  $("generated-list").addEventListener("click", async (e) => { const pw = e.target.closest("[data-copy-password]"); if (pw) { try { await navigator.clipboard.writeText(pw.dataset.copyPassword); toast("success", "Password disalin."); } catch { toast("error", "Gagal menyalin password."); } return; } const b = e.target.closest("[data-copy-generated]"); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.copyGenerated); toast("success", "Gmail disalin."); } catch { toast("error", "Gagal menyalin Gmail."); } });
+  $("copy-generated").addEventListener("click", async () => { const text = (API.state.generatedGmails || []).map((x) => x.email).join("\n"); if (!text) return; try { await navigator.clipboard.writeText(text); toast("success", "Semua Gmail disalin."); } catch { toast("error", "Gagal menyalin Gmail."); } });
+  $("use-generated").addEventListener("click", () => { $("gmail-list").value = (API.state.generatedGmails || []).filter((x) => x.status === "generated").map((x) => x.email).join("\n"); updateSendState(); $("gmail-list").focus(); });
   document.querySelectorAll("#view-setor [data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
   $("rules-overlay").addEventListener("click", (e) => { if (e.target.id === "rules-overlay") e.target.classList.remove("open"); });
   $("send-btn").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengirim…", async () => {
     const emails = parseEmails();
     const bad = emails.filter((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x));
+    if (route_ !== "PW") return toast("error", "Setoran hanya dapat dikirim melalui JALUR PW (PW WAJIB).");
     if (bad.length) return toast("error", "Format email tidak valid: " + bad.slice(0, 3).join(", "));
     try {
       const res = await API.submitEmails(emails, route_);
@@ -236,7 +249,7 @@
   amountEl.addEventListener("input", updateBreakdown);
   $("wallet-form").addEventListener("submit", (e) => { e.preventDefault(); withLoading($("wallet-save"), "Menyimpan…", async () => {
     const number = $("wallet-number").value.replace(/\D/g, "");
-    if (!$("wallet-provider").value || number.length < 8 || !$("wallet-owner").value.trim()) return toast("warning", "Lengkapi e-wallet, nomor (min 8 digit), dan nama pemilik.");
+    if (!$("wallet-provider").value || !/^08[0-9]+$/.test(number) || !$("wallet-owner").value.trim()) return toast("warning", "Nomor wajib diawali 08 dan hanya berisi angka.");
     try { await API.updateProfile({ wallet_provider: $("wallet-provider").value, wallet_number: number, wallet_owner: $("wallet-owner").value.trim() }); toast("success", "Data e-wallet tersimpan."); renderSaldo(); }
     catch (err) { toast("error", "Gagal menyimpan e-wallet: " + err.message); }
   }); });

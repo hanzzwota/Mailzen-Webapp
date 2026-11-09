@@ -37,7 +37,7 @@
     reason: w.reject_reason || "", refunded: w.refunded === true, createdAt: w.created_at, processedAt: w.processed_at,
   });
 
-  const state = { user: null, role: "user", profile: null, settings: null, announcements: [], submissions: [], withdrawals: [], loaded: false, error: null };
+  const state = { user: null, role: "user", profile: null, settings: null, announcements: [], submissions: [], withdrawals: [], generatedGmails: [], loaded: false, error: null };
   const emit = () => window.dispatchEvent(new CustomEvent("mz:state", { detail: state }));
 
   // ---------- Refresh (no stacking, newest wins) ----------
@@ -50,8 +50,9 @@
       request("announcements", () => sb.from("announcements").select("*").eq("is_active", true).order("sort_order"), { read: true }),
       request("submissions", () => sb.from("email_submissions").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(1000), { read: true }),
       request("withdrawals", () => sb.from("withdrawals").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(200), { read: true }),
+      request("gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,generated_at,submitted_at").eq("assigned_to", uid).order("generated_at", { ascending: false }).limit(200), { read: true }).catch(() => []),
     ]);
-    return { profile, settings, ann, subs, wds };
+    return { profile, settings, ann, subs, wds, stock };
   };
   const refresh = async () => {
     if (inFlightRefresh) return inFlightRefresh;
@@ -66,6 +67,7 @@
         state.announcements = (r.ann || []).map((a) => ({ id: a.id, title: a.title, body: a.body }));
         state.submissions = (r.subs || []).map(normalizeSubmission);
         state.withdrawals = (r.wds || []).map(normalizeWithdrawal);
+        state.generatedGmails = r.stock || [];
         state.loaded = true; state.error = null;
         if (state.profile?.is_blocked) { await blockedExit(); return; }
         emit();
@@ -109,6 +111,11 @@
     const res = await request("submit", () => sb.rpc("submit_emails", { p_emails: emails, p_route: route }));
     await refreshAfterAction();
     return res;
+  };
+  const generateGmails = async (count = 1) => {
+    const rows = await request("generate-gmails", () => sb.rpc("generate_gmails", { p_limit: Number(count) }));
+    await refreshAfterAction();
+    return rows || [];
   };
   const requestWithdrawal = async (amount) => {
     const res = await request("withdraw", () => sb.rpc("request_withdrawal", { p_amount: Math.round(amount) }));
@@ -186,5 +193,5 @@
     return true;
   };
 
-  window.UserAPI = { state, init, refresh, refreshInBackground, derived, submitEmails, requestWithdrawal, updateProfile, changePassword, uploadAvatar, removeAvatar, avatarUrl, logout };
+  window.UserAPI = { state, init, refresh, refreshInBackground, derived, submitEmails, generateGmails, requestWithdrawal, updateProfile, changePassword, uploadAvatar, removeAvatar, avatarUrl, logout };
 })();
