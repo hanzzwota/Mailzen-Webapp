@@ -22,7 +22,7 @@
     telegram: s.telegram_support || "",
     channel: s.wa_channel_url || "",
     reviewEstimate: s.review_estimate || "",
-    requiredPassword: s.required_gmail_password || "goldacok",
+    requiredPassword: typeof s.required_gmail_password === "string" ? s.required_gmail_password.trim() : "",
     updatedAt: s.updated_at || null,
   });
   const STATUS_LABEL = { pending: "Pending", approved: "Diterima", rejected: "Ditolak" };
