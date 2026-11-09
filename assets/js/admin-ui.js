@@ -1,4 +1,3 @@
-/* MailZen admin.html — UI rendering & interaksi (data via AdminAPI). */
 (() => {
   const { rupiah, rupiahSigned, esc, toast, withLoading, fmtDateTime, initials, wibDate, CONFIG } = window.mz;
   const A = window.AdminAPI;
@@ -81,12 +80,12 @@
     $("dep-groups").innerHTML = [...groups.entries()].slice(0, 200).map(([uid, trxs]) => {
       const all = [...trxs.values()].flat(); const u = all[0].user; const pend = all.filter((x) => x.status === "pending").length;
       const trxList = [...trxs.entries()].sort((a, b) => b[1][0].date - a[1][0].date);
-      return `<details class="user-group" data-group="${uid}" ${openGroups.has(uid) || pend ? "open" : ""}><summary>${userCell(u)}<div><strong>${all.length} email · ${trxs.size} kiriman</strong><br/><span class="muted">${esc(trxList[0][0])}</span></div>${pend ? `<span class="badge pending">${pend} pending</span>` : `<span class="badge approved">Selesai</span>`}<span class="muted">${u ? `Saldo ${rupiah(u.balance)}` : ""}</span></summary><div class="submission-stack">${trxList.map(([trx, items], i) => {
+      return `<section class="user-group" data-group="${uid}"><div class="user-group-head">${userCell(u)}<div class="user-group-count"><strong>${all.length} email · ${trxs.size} kiriman</strong><span class="muted">${esc(trxList[0][0])}</span></div><div class="user-group-status">${pend ? `<span class="badge pending">${pend} pending</span>` : `<span class="badge approved">Selesai</span>`}<span class="muted user-balance">${u ? `Saldo ${rupiah(u.balance)}` : ""}</span></div><button class="small-action view-submissions" type="button" data-toggle-group="${uid}" aria-expanded="${openGroups.has(uid) ? "true" : "false"}">${openGroups.has(uid) ? "Tutup Setoran" : "Lihat Setoran"}</button></div><div class="submission-stack" ${openGroups.has(uid) ? "" : "hidden"}>${trxList.map(([trx, items], i) => {
         const tp = items.filter((x) => x.status === "pending").length; const isNew = items[0].wib === today && i === 0 && trxList.length > 1;
         return `<article class="submission-card${isNew ? " new-submission" : ""}"><div class="submission-card-head"><div><div class="submission-card-title">Kiriman #${trxList.length - i} ${isNew ? '<span class="new-badge">(New)</span>' : ""}</div><span class="submission-card-meta">${esc(fmtDateTime(items[0].created_at))} · ${esc(trx)} · ${esc(items[0].route)} · ${rupiah(items[0].rate)}/email</span></div>${tp ? badge("pending") : badge(items.every((x) => x.status === "approved") ? "approved" : items.every((x) => x.status === "rejected") ? "rejected" : "approved")}</div>
         <div class="submitted-label">Daftar email yang disetor <span>${items.length} email</span></div><div class="gmail-review-list">${items.map((x) => `<label class="gmail-review-row"><input class="gmail-check" type="checkbox" value="${x.id}" ${x.status !== "pending" ? "disabled" : ""} ${selected.has(x.id) ? "checked" : ""} aria-label="Pilih ${esc(x.email)}"/><span class="gmail-address">${esc(x.email)}</span><span class="gmail-status ${STATUS[x.status][0]}">${STATUS[x.status][1]}${x.reject_reason ? " · " + esc(x.reject_reason) : ""}</span><button aria-label="Detail ${esc(x.email)}" class="wallet-copy" data-detail="${x.id}" type="button">ⓘ</button></label>`).join("")}</div>
         <div class="review-actions" data-trx="${esc(trx)}"><button class="small-action" type="button" data-select-trx="${esc(trx)}">Pilih semua pending</button><button class="approve-selected" type="button" data-review="approve">Setujui terpilih</button><button class="reject-selected" type="button" data-review="reject">Tolak terpilih</button><button class="small-action" type="button" data-copy-trx="${esc(trx)}">Salin semua email</button></div></article>`;
-      }).join("")}</div></details>`;
+      }).join("")}</div></section>`;
     }).join("");
   };
   const reviewSelected = (action, ids) => {
@@ -109,8 +108,19 @@
       actions: x.status === "pending" ? [{ label: "Setujui", run: async () => { try { await A.approveSubmission(x.id); closeModal(); toast("success", "Setoran disetujui, saldo user bertambah."); await A.refreshAfterAction(); } catch (e) { toast("error", "Gagal menyetujui: " + e.message); } } }, { label: "Tolak…", cls: "reject-selected", run: async () => reviewSelected("reject", [x.id]) }] : [] });
   };
   $("dep-groups").addEventListener("change", (e) => { if (e.target.matches(".gmail-check")) e.target.checked ? selected.add(e.target.value) : selected.delete(e.target.value); });
-  $("dep-groups").addEventListener("toggle", (e) => { const g = e.target.closest("[data-group]"); if (g) g.open ? openGroups.add(g.dataset.group) : openGroups.delete(g.dataset.group); }, true);
   $("dep-groups").addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-toggle-group]");
+    if (toggle) {
+      const group = toggle.closest("[data-group]");
+      const panel = group?.querySelector(".submission-stack");
+      if (!group || !panel) return;
+      const isOpen = !panel.hidden;
+      panel.hidden = isOpen;
+      toggle.setAttribute("aria-expanded", String(!isOpen));
+      toggle.textContent = isOpen ? "Lihat Setoran" : "Tutup Setoran";
+      isOpen ? openGroups.delete(group.dataset.group) : openGroups.add(group.dataset.group);
+      return;
+    }
     const card = e.target.closest(".submission-card");
     const sel = e.target.closest("[data-select-trx]"); if (sel) { card.querySelectorAll(".gmail-check:not(:disabled)").forEach((c) => { c.checked = true; selected.add(c.value); }); return; }
     const rv = e.target.closest("[data-review]"); if (rv) return reviewSelected(rv.dataset.review, [...card.querySelectorAll(".gmail-check:checked")].map((c) => c.value));
