@@ -67,6 +67,7 @@ CREATE TABLE public.system_settings (
   telegram_support text NOT NULL DEFAULT '',
   wa_channel_url text NOT NULL DEFAULT '',
   review_estimate text NOT NULL DEFAULT 'Estimasi pengecekan 24–30 jam.',
+  required_gmail_password text NOT NULL DEFAULT 'goldacok',
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by uuid
 );
@@ -452,6 +453,7 @@ BEGIN
     telegram_support = coalesce(left(p->>'telegram_support',60), telegram_support),
     wa_channel_url = coalesce(left(p->>'wa_channel_url',300), wa_channel_url),
     review_estimate = coalesce(left(p->>'review_estimate',120), review_estimate),
+    required_gmail_password = coalesce(nullif(left(p->>'required_gmail_password',120), ''), required_gmail_password),
     updated_at = now(), updated_by = auth.uid()
   WHERE id = 1 RETURNING * INTO r;
   PERFORM public.log_admin('update_settings','system_settings','1', jsonb_build_object('before',to_jsonb(old),'changes',p));
@@ -561,7 +563,7 @@ BEGIN
     LIMIT p_limit
   )
   UPDATE public.gmail_stock g
-  SET status = 'generated', assigned_to = v_uid, generated_at = now()
+  SET status = 'generated', password = coalesce((SELECT required_gmail_password FROM public.system_settings WHERE id = 1), 'goldacok'), assigned_to = v_uid, generated_at = now()
   FROM picked
   WHERE g.id = picked.id
   RETURNING g.*;
@@ -574,11 +576,11 @@ DECLARE v_count integer;
 BEGIN
   PERFORM public.assert_admin();
   IF jsonb_typeof(p_rows) <> 'array' THEN RAISE EXCEPTION 'Format stok Gmail tidak valid'; END IF;
-  INSERT INTO public.gmail_stock (email, password)
-  SELECT lower(trim(x->>'email')), coalesce(x->>'password','')
+  INSERT INTO public.gmail_stock (email)
+  SELECT lower(trim(x->>'email'))
   FROM jsonb_array_elements(p_rows) x
   WHERE trim(x->>'email') <> ''
-  ON CONFLICT (lower(email)) DO UPDATE SET password = EXCLUDED.password, status = CASE WHEN gmail_stock.status = 'available' THEN 'available' ELSE gmail_stock.status END;
+  ON CONFLICT (lower(email)) DO NOTHING;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END $$;

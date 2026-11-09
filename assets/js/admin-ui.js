@@ -162,8 +162,8 @@
     $("stock-list").innerHTML = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
   };
   const saveStock = () => withLoading(document.querySelector('[data-act="stock-save"]'), "Menyimpan…", async () => {
-    const rows = $("stock-input").value.split(/\r?\n/).map((line) => { const [email, ...pw] = line.split("|"); return { email: (email || "").trim().toLowerCase(), password: pw.join("|").trim() }; }).filter((x) => x.email);
-    if (!rows.length || rows.some((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.email) || !x.password)) return toast("warning", "Isi setiap baris dengan email|password yang valid.");
+    const rows = $("stock-input").value.split(/\r?\n/).map((line) => ({ email: line.trim().toLowerCase() })).filter((x) => x.email);
+    if (!rows.length || rows.some((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.email))) return toast("warning", "Isi setiap baris dengan alamat Gmail yang valid.");
     try { const count = await A.addGmailStock(rows); $("stock-input").value = ""; $("stock-status").textContent = `${count || rows.length} stok disimpan.`; toast("success", "Stok Gmail tersimpan."); await A.refreshAfterAction(); } catch (e) { toast("error", "Gagal menyimpan stok: " + e.message); }
   });
   $("stock-input")?.addEventListener("input", () => { $("stock-status").textContent = ""; });

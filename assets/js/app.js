@@ -114,58 +114,32 @@
   // ================= Setor =================
   let route_ = "PW", generateQty = 1;
   const renderGenerated = () => {
-    const rows = API.state.generatedGmails || [];
-    $("generated-card").hidden = !rows.length;
+    const rows = API.state.generatedGmails || [], password = settings().requiredPassword || "goldacok";
+    $("required-password").textContent = password; $("required-password-inline").textContent = password;
+    $("generate-intro").hidden = !!rows.length; $("generated-card").hidden = !rows.length;
     $("generated-count").textContent = rows.length;
-    $("generated-list").innerHTML = rows.map((r) => `<div class="generated-row"><div><button class="generated-email" type="button" data-copy-generated="${esc(r.email)}">${esc(r.email)}</button><div class="pw-copyline"><code>Password Wajib: ${esc(r.password || "—")}</code><button class="copy-password" type="button" data-copy-password="${esc(r.password || "")}">Salin PW</button></div></div><button class="copy-one" type="button" data-copy-generated="${esc(r.email)}" aria-label="Salin ${esc(r.email)}">⧉</button><span class="state-pill">${esc(r.status)}</span></div>`).join("");
+    $("unsubmitted-total").textContent = rows.filter((r) => r.status === "generated").length;
+    $("generated-list").innerHTML = rows.map((r) => `<div class="generated-row"><button class="generated-email" type="button" data-copy-generated="${esc(r.email)}">${esc(r.email)}</button><span class="state-pill">${esc(r.status === "generated" ? "Belum Disetor" : r.status)}</span><button class="copy-one" type="button" data-copy-generated="${esc(r.email)}" aria-label="Salin ${esc(r.email)}">⧉</button></div>`).join("");
   };
   const parseEmails = () => [...new Set($("gmail-list").value.split(/[\r\n,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
   const updateSendState = () => {
-    const s = settings(), dv = API.derived(), list = parseEmails();
-    $("line-count").textContent = list.length;
+    const s = settings(), dv = API.derived(), list = parseEmails(); $("line-count").textContent = list.length;
     const overBatch = list.length > s.batchLimit, overDaily = list.length > dv.remainingToday;
     $("setor-limit").textContent = overBatch ? `Maks ${s.batchLimit}/pengajuan` : overDaily ? `Sisa limit hari ini ${dv.remainingToday}` : `Maks ${s.batchLimit}/pengajuan`;
-    const ok = s.depositOpen && route_ === "PW" && list.length > 0 && !overBatch && !overDaily;
-    $("send-btn").disabled = !ok; $("send-btn").style.opacity = ok ? 1 : 0.55;
+    const ok = s.depositOpen && route_ === "PW" && list.length > 0 && !overBatch && !overDaily; $("send-btn").disabled = !ok; $("send-btn").style.opacity = ok ? 1 : 0.55;
   };
-  const renderSetor = () => {
-    renderGenerated();
-    const s = settings(), dv = API.derived();
-    $("setor-closed").hidden = s.depositOpen;
-    $("setor-closed-reason").textContent = s.depositClosedReason || "Layanan setor sedang ditutup oleh admin.";
-    $("gmail-list").disabled = !s.depositOpen;
-    $("gmail-list").placeholder = s.depositOpen ? "contoh@gmail.com\ncontoh2@gmail.com" : "Layanan setor sedang ditutup";
-    $("price-pw").textContent = "Harga: " + rupiah(s.rate);
-    $("price-captcha").textContent = "Harga: " + rupiah(s.captchaRate);
-    $("type-captcha").disabled = !s.captchaOpen; $("captcha-off").hidden = s.captchaOpen;
-    if (!s.captchaOpen && route_ === "CAPTCHA") route_ = "PW";
-    $("type-pw").classList.toggle("active", route_ === "PW"); $("type-captcha").classList.toggle("active", route_ === "CAPTCHA");
-    $("setor-info").firstChild.textContent = `${route_ === "PW" ? "JALUR PW (PW WAJIB)" : "CAPTCHA"} : ${rupiah(route_ === "PW" ? s.rate : s.captchaRate)} per email jika di-ACC`;
-    $("setor-estimate").textContent = s.reviewEstimate;
-    $("rules-list").innerHTML = (s.rules.length ? s.rules : ["Belum ada rules dari admin."]).map((r, i) => `<div class="rule"><span class="num">${i + 1}</span><div><span>${esc(r)}</span></div></div>`).join("");
-    updateSendState();
-  };
-  [$("type-pw"), $("type-captcha")].forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { route_ = b.dataset.route; renderSetor(); } }));
-  $("gmail-list").addEventListener("input", updateSendState);
-  $("open-rules").addEventListener("click", () => $("rules-overlay").classList.add("open"));
-  document.querySelectorAll("#generate-qty [data-qty]").forEach((b) => b.addEventListener("click", () => { generateQty = Number(b.dataset.qty); document.querySelectorAll("#generate-qty .qty").forEach((x) => x.classList.toggle("selected", x === b)); }));
-  $("generate-gmail").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengambil Gmail…", async () => { try { await API.generateGmails(generateQty); renderGenerated(); toast("success", `${generateQty} Gmail berhasil digenerate.`); } catch (err) { toast("error", "Generate Gmail gagal: " + err.message); } }));
-  $("generated-list").addEventListener("click", async (e) => { const pw = e.target.closest("[data-copy-password]"); if (pw) { try { await navigator.clipboard.writeText(pw.dataset.copyPassword); toast("success", "Password disalin."); } catch { toast("error", "Gagal menyalin password."); } return; } const b = e.target.closest("[data-copy-generated]"); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.copyGenerated); toast("success", "Gmail disalin."); } catch { toast("error", "Gagal menyalin Gmail."); } });
-  $("copy-generated").addEventListener("click", async () => { const text = (API.state.generatedGmails || []).map((x) => x.email).join("\n"); if (!text) return; try { await navigator.clipboard.writeText(text); toast("success", "Semua Gmail disalin."); } catch { toast("error", "Gagal menyalin Gmail."); } });
-  $("use-generated").addEventListener("click", () => { $("gmail-list").value = (API.state.generatedGmails || []).filter((x) => x.status === "generated").map((x) => x.email).join("\n"); updateSendState(); $("gmail-list").focus(); });
-  document.querySelectorAll("#view-setor [data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
-  $("rules-overlay").addEventListener("click", (e) => { if (e.target.id === "rules-overlay") e.target.classList.remove("open"); });
-  $("send-btn").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengirim…", async () => {
-    const emails = parseEmails();
-    const bad = emails.filter((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x));
-    if (route_ !== "PW") return toast("error", "Setoran hanya dapat dikirim melalui JALUR PW (PW WAJIB).");
-    if (bad.length) return toast("error", "Format email tidak valid: " + bad.slice(0, 3).join(", "));
-    try {
-      const res = await API.submitEmails(emails, route_);
-      $("gmail-list").value = "";
-      toast("success", `${res.count} email terkirim (${res.trx_code}). Menunggu pemeriksaan admin.`);
-    } catch (err) { toast("error", "Gagal mengirim setoran: " + err.message); }
-  }).finally(updateSendState));
+  const renderSetor = () => { renderGenerated(); const s = settings(), dv = API.derived(); $("setor-closed").hidden = s.depositOpen; $("setor-closed-reason").textContent = s.depositClosedReason || "Layanan setor sedang ditutup oleh admin."; $("gmail-list").disabled = !s.depositOpen; $("gmail-list").placeholder = s.depositOpen ? "contoh@gmail.com\ncontoh2@gmail.com" : "Layanan setor sedang ditutup"; $("price-pw").textContent = "Harga: " + rupiah(s.rate); $("price-captcha").textContent = "Harga: " + rupiah(s.captchaRate); $("type-captcha").disabled = !s.captchaOpen; $("captcha-off").hidden = s.captchaOpen; if (!s.captchaOpen && route_ === "CAPTCHA") route_ = "PW"; $("type-pw").classList.toggle("active", route_ === "PW"); $("type-captcha").classList.toggle("active", route_ === "CAPTCHA"); $("setor-info").firstChild.textContent = `${route_ === "PW" ? "Jalur Pw:(pw wajib backend config)" : "CAPTCHA"} : ${rupiah(route_ === "PW" ? s.rate : s.captchaRate)} per email jika di-ACC`; $("setor-estimate").textContent = s.reviewEstimate; $("rules-list").innerHTML = (s.rules.length ? s.rules : ["Belum ada rules dari admin."]).map((r, i) => `<div class="rule"><span class="num">${i + 1}</span><div><span>${esc(r)}</span></div></div>`).join(""); updateSendState(); };
+  [$('type-pw'), $('type-captcha')].forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { route_ = b.dataset.route; renderSetor(); } }));
+  $("gmail-list").addEventListener("input", updateSendState); $("open-rules").addEventListener("click", () => $("rules-overlay").classList.add("open"));
+  const openGenerator = () => { generateQty = 1; $("custom-qty").value = ""; $("generate-submit").textContent = "Generate 1"; document.querySelectorAll("#generate-qty .qty").forEach((b) => b.classList.toggle("selected", b.dataset.qty === "1")); $("generate-overlay").classList.add("open"); };
+  $("open-generate").addEventListener("click", openGenerator); $("generate-again").addEventListener("click", openGenerator);
+  document.querySelectorAll("#generate-qty [data-qty]").forEach((b) => b.addEventListener("click", () => { generateQty = Number(b.dataset.qty); $("custom-qty").value = ""; $("generate-submit").textContent = `Generate ${generateQty}`; document.querySelectorAll("#generate-qty .qty").forEach((x) => x.classList.toggle("selected", x === b)); }));
+  $("custom-qty").addEventListener("input", () => { const n = Number($("custom-qty").value); document.querySelectorAll("#generate-qty .qty").forEach((b) => b.classList.remove("selected")); $("generate-submit").textContent = Number.isInteger(n) && n >= 1 && n <= 50 ? `Generate ${n}` : "Jumlah harus 1–50"; });
+  $("generate-submit").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengambil…", async () => { const raw = $("custom-qty").value, n = raw === "" ? generateQty : Number(raw); if (!Number.isInteger(n) || n < 1 || n > 50) return toast("warning", "Jumlah harus 1–50."); try { await API.generateGmails(n); $("generate-overlay").classList.remove("open"); renderGenerated(); toast("success", `${n} Gmail berhasil digenerate.`); } catch (err) { toast("error", "Generate Gmail gagal: " + err.message); } }));
+  document.querySelectorAll("#view-setor [data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open"))); $("rules-overlay").addEventListener("click", (e) => { if (e.target.id === "rules-overlay") e.target.classList.remove("open"); }); $("generate-overlay").addEventListener("click", (e) => { if (e.target.id === "generate-overlay") e.target.classList.remove("open"); });
+  const copyText = async (text, msg) => { if (!text) return; try { await navigator.clipboard.writeText(text); toast("success", msg); } catch { toast("error", "Gagal menyalin."); } };
+  $("copy-password").addEventListener("click", () => copyText(settings().requiredPassword || "goldacok", "Password disalin.")); $("generated-list").addEventListener("click", (e) => { const b = e.target.closest("[data-copy-generated]"); if (b) copyText(b.dataset.copyGenerated, "Gmail disalin."); }); $("copy-all").addEventListener("click", () => copyText((API.state.generatedGmails || []).map((x) => x.email).join("\n"), "Semua Gmail disalin.")); $("copy-unsubmitted").addEventListener("click", () => copyText((API.state.generatedGmails || []).filter((x) => x.status === "generated").map((x) => x.email).join("\n"), "Gmail belum disetor disalin."));
+  $("send-btn").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengirim…", async () => { const emails = parseEmails(), bad = emails.filter((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x)); if (route_ !== "PW") return toast("error", "Setoran hanya dapat dikirim melalui Jalur Pw:(pw wajib backend config)."); if (bad.length) return toast("error", "Format email tidak valid: " + bad.slice(0, 3).join(", ")); try { const res = await API.submitEmails(emails, route_); $("gmail-list").value = ""; toast("success", `${res.count} email terkirim (${res.trx_code}). Menunggu pemeriksaan admin.`); } catch (err) { toast("error", "Gagal mengirim setoran: " + err.message); } }).finally(updateSendState));
 
   // ================= Riwayat =================
   let hStatus = "Semua", hPeriod = "Semua", hSelected = null;

@@ -18,7 +18,7 @@
   const normalizeSettings = (s = {}) => ({ ...s,
     reward_rate: Number(s.reward_rate || 0), captcha_rate: Number(s.captcha_rate || 0), min_withdrawal: Number(s.min_withdrawal || 0),
     withdrawal_fee: Number(s.withdrawal_fee || 0), daily_limit: Number(s.daily_limit || 0), batch_limit: Number(s.batch_limit || 1),
-    deposit_open: s.deposit_open !== false, withdraw_open: s.withdraw_open !== false, captcha_enabled: s.captcha_enabled === true });
+    deposit_open: s.deposit_open !== false, withdraw_open: s.withdraw_open !== false, captcha_enabled: s.captcha_enabled === true, required_gmail_password: s.required_gmail_password || "goldacok" });
   const normalize = ({ profiles, submissions, withdrawals, settings, announcements, audit, stats, stock }) => {
     const users = (profiles || []).map((p) => ({ ...p, balance: Number(p.balance || 0), name: p.full_name || p.email?.split("@")[0] || "-", blocked: p.is_blocked === true }));
     const byId = new Map(users.map((u) => [u.id, u]));
@@ -150,7 +150,7 @@
   let channel = null;
   const startLive = () => {
     channel = sb.channel("mz-admin-" + Math.random().toString(36).slice(2));
-    ["email_submissions", "withdrawals", "profiles", "system_settings", "announcements"].forEach((t) =>
+    ["email_submissions", "withdrawals", "profiles", "system_settings", "announcements", "gmail_stock"].forEach((t) =>
       channel.on("postgres_changes", { event: "*", schema: "public", table: t }, refreshInBackground));
     channel.subscribe();
     setInterval(() => { if (document.visibilityState === "visible") refresh().catch(() => {}); }, CONFIG.POLL_MS);
