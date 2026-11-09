@@ -30,6 +30,12 @@
   const toast = (type, message, ms = 3200) => {
     let stack = document.getElementById("mz-toasts");
     if (!stack) { stack = document.createElement("div"); stack.id = "mz-toasts"; stack.className = "mz-toast-stack"; stack.setAttribute("aria-live", "polite"); document.body.appendChild(stack); }
+    // Keep the notification stack compact: never show more than 3 alerts.
+    while (stack.children.length >= 3) {
+      const oldest = stack.firstElementChild;
+      if (!oldest) break;
+      oldest.remove();
+    }
     const el = document.createElement("div");
     el.className = "mz-toast " + (type || "info");
     el.setAttribute("role", type === "error" ? "alert" : "status");
