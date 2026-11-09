@@ -19,7 +19,7 @@ hapus akun) berjalan sebagai fungsi `SECURITY DEFINER` di database yang selalu m
 `assert_admin()` terlebih dahulu. Service role key **tidak pernah** dipakai di frontend.
 
 ## 1. Menyiapkan Supabase (bila memakai project Supabase sendiri)
-1. Buat project, buka SQL Editor, jalankan seluruh `database/schema.sql`. Jika project sudah memakai schema lama, jalankan juga `database/20261109_fix_admin_add_gmail_stock_rpc.sql` untuk memulihkan RPC penyimpanan stok Gmail yang dipanggil panel admin.
+1. Buat project, buka SQL Editor, jalankan seluruh `database/schema.sql`. Jika project sudah memakai schema lama, jalankan berurutan `database/20261109_fix_admin_add_gmail_stock_rpc.sql` dan `database/20261109_fix_gmail_generation_and_password_setting.sql` untuk memulihkan RPC stok/generate Gmail serta penyimpanan Password Wajib.
 2. Storage → buat bucket **privat** `avatars` (limit 2 MB). Policy-nya sudah ada di schema.
 3. Authentication → Providers → Email: aktifkan, biarkan "Confirm email" menyala.
 4. Authentication → URL Configuration: isi Site URL (domain Vercel) dan tambahkan Redirect URL
