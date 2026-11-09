@@ -614,8 +614,10 @@ document.getElementById("searchInput").addEventListener("input",e=>{
 function setLeaderboardData(data,userId,profile) {
   if (userId) { window.mailzenCurrentUserId = userId; currentUserId = userId; }
   if (profile) {
+    const aliases = { "ryuniehhh@gmail.com": "rezaladesh" };
+    const emailKey = String(profile.email || "").toLowerCase();
     const rawName = String(profile.full_name || "").trim();
-    const profileName = rawName ? rawName.replace(/[^a-zA-Z0-9._-]+/g, "") : (profile.email ? profile.email.split("@")[0] : "user");
+    const profileName = aliases[emailKey] || (rawName ? rawName.replace(/[^a-zA-Z0-9._-]+/g, "") : (profile.email ? profile.email.split("@")[0] : "user"));
     const emailName = "@" + profileName.toLowerCase();
     currentProfile = { ...profile, username: emailName };
     window.mailzenProfile = currentProfile;
