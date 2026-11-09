@@ -614,19 +614,28 @@ document.getElementById("searchInput").addEventListener("input",e=>{
 function setLeaderboardData(data,userId,profile) {
   if (userId) { window.mailzenCurrentUserId = userId; currentUserId = userId; }
   if (profile) {
-    const emailName = profile.email ? "@" + profile.email.split("@")[0].toLowerCase() : "@user";
+    const rawName = String(profile.full_name || "").trim();
+    const profileName = rawName ? rawName.replace(/[^a-zA-Z0-9._-]+/g, "") : (profile.email ? profile.email.split("@")[0] : "user");
+    const emailName = "@" + profileName.toLowerCase();
     currentProfile = { ...profile, username: emailName };
     window.mailzenProfile = currentProfile;
   }
   // Preserve every demo account, then overlay matching real accounts and append new eligible users.
+  const demoMatch = (leaderboardData.all || []).find((demo) => String(demo.username || "").toLowerCase() === emailName);
+  if (demoMatch) currentUserId = demoMatch.id;
   for (const period of ["weekly", "monthly", "all"]) {
     const realRows = data?.[period] || [];
     const merged = [...(leaderboardData[period] || [])];
     for (const real of realRows) {
       const key = String(real.username || "").toLowerCase();
-      const index = merged.findIndex((demo) => String(demo.username || "").toLowerCase() === key || demo.id === real.id);
-      if (index >= 0) merged[index] = { ...merged[index], ...real };
-      else merged.push(real);
+      const index = merged.findIndex((demo) => String(demo.username || "").toLowerCase() === key);
+      if (index >= 0) {
+        // Demo metrics are canonical. Only profile presentation may sync onto the demo row.
+        merged[index] = { ...merged[index], avatar_url: real.avatar_url || merged[index].avatar_url };
+        if (real.id === userId) currentUserId = merged[index].id;
+      } else if (!merged.some((demo) => demo.id === real.id)) {
+        merged.push(real);
+      }
     }
     leaderboardData[period] = merged;
   }

@@ -263,7 +263,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
      AND ((SELECT since_at FROM bounds) IS NULL OR s.created_at >= (SELECT since_at FROM bounds))
     GROUP BY p.id, p.full_name, p.email, p.avatar_url
   )
-  SELECT t.id, '@' || lower(regexp_replace(coalesce(nullif(split_part(t.email, '@', 1), ''), t.display_name), '[^a-zA-Z0-9._-]+', '', 'g')), t.avatar_url, t.approved_count, t.total_balance
+  SELECT t.id, '@' || lower(regexp_replace(t.display_name, '[^a-zA-Z0-9._-]+', '', 'g')), t.avatar_url, t.approved_count, t.total_balance
   FROM totals t
   WHERE t.approved_count >= 10
   ORDER BY t.approved_count DESC, t.total_balance DESC, t.id;
