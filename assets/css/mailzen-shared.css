@@ -57,3 +57,7 @@ body:not(.mz-booting) .mz-boot{opacity:0;pointer-events:none}
 button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 1px solid #aeb7c2; outline-offset: 2px; }
 button:focus:not(:focus-visible) { outline: none; }
+
+/* Toast notifications: compact stack, maximum three visible alerts. */
+.mz-toast-stack{display:flex;flex-direction:column;gap:8px;max-width:min(92vw,380px)}
+.mz-toast{max-width:100%;overflow-wrap:anywhere}
