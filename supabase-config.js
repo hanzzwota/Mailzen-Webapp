@@ -5,8 +5,8 @@
  */
 (() => {
   const CONFIG = {
-    SUPABASE_URL: "https://ichbivrclhniegvhyhcj.supabase.co",
-    SUPABASE_ANON_KEY: "sb_publishable_GT-3jHHN7H-XLPsA1CcR4A_0rJJJ_lH",
+    SUPABASE_URL: "https://veutdpxoyryphmsypuso.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_7D9e28BsnygMQo3DiE_u5A_SlFnI2FV",
     PAGES: { login: "/login.html", app: "/app.html", admin: "/admin.html" },
     POLL_MS: 15000,
   };
