@@ -51,7 +51,7 @@
       request("announcements", () => sb.from("announcements").select("*").eq("is_active", true).order("sort_order"), { read: true }),
       request("submissions", () => sb.from("email_submissions").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(1000), { read: true }),
       request("withdrawals", () => sb.from("withdrawals").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(200), { read: true }),
-      request("gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,generated_at,submitted_at").eq("assigned_to", uid).order("generated_at", { ascending: false }).limit(200), { read: true }).catch(() => []),
+      request("gmail-stock", () => sb.from("gmail_stock").select("id,email,password,status,generated_at,submitted_at,used_at").eq("assigned_to", uid).order("generated_at", { ascending: false }).limit(200), { read: true }).catch(() => []),
     ]);
     return { profile, settings, ann, subs, wds, stock };
   };
