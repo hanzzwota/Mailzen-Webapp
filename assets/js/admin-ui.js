@@ -81,7 +81,7 @@
     $("dep-groups").innerHTML = [...groups.entries()].slice(0, 200).map(([uid, trxs]) => {
       const all = [...trxs.values()].flat(); const u = all[0].user; const pend = all.filter((x) => x.status === "pending").length;
       const trxList = [...trxs.entries()].sort((a, b) => b[1][0].date - a[1][0].date);
-      return `<section class="user-group" data-group="${uid}"><div class="user-group-head">${userCell(u)}<div class="user-group-count"><strong>${all.length} email · ${trxs.size} kiriman</strong><span class="muted">${esc(trxList[0][0])}</span></div><div class="user-group-status">${pend ? `<span class="badge pending">${pend} pending</span>` : `<span class="badge approved">Selesai</span>`}<span class="muted user-balance">${u ? `Saldo ${rupiah(u.balance)}` : ""}</span></div><button class="small-action view-submissions" type="button" data-toggle-group="${uid}" aria-expanded="${openGroups.has(uid) ? "true" : "false"}">${openGroups.has(uid) ? "Tutup Setoran" : "Lihat Setoran"}</button></div><div class="submission-stack" ${openGroups.has(uid) ? "" : "hidden"}>${trxList.map(([trx, items], i) => {
+      return `<section class="user-group" data-group="${uid}"><div class="user-group-head">${userCell(u)}<div class="user-group-count"><strong>${all.length} email · ${trxs.size} kiriman</strong><span class="muted">${esc(trxList[0][0])}</span></div><div class="user-group-status">${pend ? `<span class="badge pending">${pend} pending</span>` : `<span class="badge approved">Selesai</span>`}<span class="muted user-balance">${u ? `Saldo ${rupiah(u.balance)}` : ""}</span></div><button class="small-action view-submissions" type="button" data-toggle-group="${uid}" aria-expanded="${openGroups.has(uid) ? "true" : "false"}">${openGroups.has(uid) ? "Tutup Selengkapnya" : "Lihat Selengkapnya"}</button></div><div class="submission-stack" ${openGroups.has(uid) ? "" : "hidden"}>${trxList.map(([trx, items], i) => {
         const tp = items.filter((x) => x.status === "pending").length; const isNew = items[0].wib === today && i === 0 && trxList.length > 1;
         return `<article class="submission-card${isNew ? " new-submission" : ""}"><div class="submission-card-head"><div><div class="submission-card-title">Kiriman #${trxList.length - i} ${isNew ? '<span class="new-badge">(New)</span>' : ""}</div><span class="submission-card-meta">${esc(fmtDateTime(items[0].created_at))} · ${esc(trx)} · ${esc(items[0].route)} · ${rupiah(items[0].rate)}/email</span></div>${tp ? badge("pending") : badge(items.every((x) => x.status === "approved") ? "approved" : items.every((x) => x.status === "rejected") ? "rejected" : "approved")}</div>
         <div class="submitted-label">Daftar email yang disetor <span>${items.length} email</span></div><div class="gmail-review-list">${items.map((x) => `<label class="gmail-review-row"><input class="gmail-check" type="checkbox" value="${x.id}" ${x.status !== "pending" ? "disabled" : ""} ${selected.has(x.id) ? "checked" : ""} aria-label="Pilih ${esc(x.email)}"/><span class="gmail-address">${esc(x.email)}</span><span class="gmail-status ${STATUS[x.status][0]}">${STATUS[x.status][1]}${x.reject_reason ? " · " + esc(x.reject_reason) : ""}</span><button aria-label="Detail ${esc(x.email)}" class="wallet-copy" data-detail="${x.id}" type="button">ⓘ</button></label>`).join("")}</div>
@@ -112,12 +112,9 @@
   $("dep-groups").addEventListener("click", (e) => {
     const toggle = e.target.closest("[data-toggle-group]");
     if (toggle) {
-      const group = toggle.closest("[data-group]");
-      const panel = group?.querySelector(".submission-stack");
-      if (!group || !panel) return;
-      const name = group.querySelector(".user-cell strong")?.textContent || "User";
-      const email = group.querySelector(".user-cell .muted")?.textContent || "";
-      openModal({ title: `Setoran ${name}`, sub: `${email} · daftar setoran user`, body: `<div class="submission-stack modal-submission-stack">${panel.innerHTML}</div>` });
+      const uid = toggle.dataset.toggleGroup;
+      if (openGroups.has(uid)) openGroups.delete(uid); else openGroups.add(uid);
+      renderDeposits(A.db);
       return;
     }
     const card = e.target.closest(".submission-card");
@@ -143,10 +140,20 @@
   $("dep-tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-status]"); if (!t) return; depStatus = t.dataset.status; $("dep-tabs").querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === t)); renderDeposits(A.db); });
   $("dep-search").addEventListener("input", () => renderDeposits(A.db)); $("dep-date").addEventListener("change", () => renderDeposits(A.db));
   document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("click", () => {
-    const list = filteredSubs(A.db).filter((x) => x.status === b.dataset.export).map((x) => x.email);
+    const list = filteredSubs(A.db).filter((x) => x.status === b.dataset.export);
     if (!list.length) return toast("warning", "Belum ada email untuk diekspor.");
     const csv = b.dataset.format === "csv";
-    download(`mailzen-${b.dataset.export}-${wibDate()}.${b.dataset.format}`, csv ? "email\n" + list.map((x) => `"${x.replaceAll('"', '""')}"`).join("\n") + "\n" : list.join("\n") + "\n", csv ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8");
+    const quote = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+    // CSV hanya memuat Gmail, jalur, status, dan waktu.
+    const headers = ["gmail", "jalur", "status", "waktu"];
+    const rows = list.map((x) => [
+      x.email,
+      x.route || "",
+      STATUS[x.status]?.[1] || x.status,
+      x.processed_at || x.created_at || ""
+    ]);
+    const content = csv ? "\\uFEFF" + headers.map(quote).join(",") + "\\n" + rows.map((r) => r.map(quote).join(",")).join("\\n") + "\\n" : list.map((x) => x.email).join("\\n") + "\\n";
+    download(`mailzen-${b.dataset.export}-${wibDate()}.${b.dataset.format}`, content, csv ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8");
     toast("success", `${list.length} email diekspor (${b.dataset.format.toUpperCase()}).`);
   }));
 
@@ -227,9 +234,9 @@
     let tx = []; try { tx = await A.userTransactions(id); } catch (e) { toast("error", "Gagal memuat transaksi: " + e.message); }
     openModal({ title: u.name, sub: u.email, body: `<dl class="mz-kv"><dt>UID</dt><dd>${esc(u.id)}</dd><dt>Saldo</dt><dd><strong>${rupiah(u.balance)}</strong></dd><dt>E-wallet</dt><dd>${u.wallet_provider ? `${esc(u.wallet_provider)} · ${esc(u.wallet_number)} · ${esc(u.wallet_owner)}` : "-"}</dd><dt>Bergabung</dt><dd>${esc(fmtDateTime(u.created_at))}</dd><dt>Status</dt><dd>${u.blocked ? "Diblokir" : "Aktif"}</dd><dt>Setoran</dt><dd>${u.subCount} email · ${u.approvedCount} diterima</dd></dl>
       <h3 style="font-size:13px;margin:6px 0">Riwayat transaksi saldo</h3><div class="mz-tx">${tx.length ? tx.map((t) => `<div class="mz-row"><div><strong>${esc(TX[t.type] || t.type)}</strong><small>${esc(t.note)} · ${esc(fmtDateTime(t.created_at))}</small></div><div style="text-align:right"><strong>${rupiahSigned(t.amount)}</strong><small>Saldo ${rupiah(t.balance_after)}</small></div></div>`).join("") : '<div class="mz-empty">Belum ada transaksi.</div>'}</div>
-      <h3 style="font-size:13px;margin:16px 0 0">Koreksi saldo (tercatat di audit log)</h3><div class="mz-modal-field"><label for="adj-amount">Nominal (+ tambah / − kurang)</label><input id="adj-amount" type="number" step="1" placeholder="-5000 atau 10000"></div><div class="mz-modal-field"><label for="adj-note">Catatan wajib</label><input id="adj-note" maxlength="200" placeholder="Alasan koreksi"></div>`,
+      <h3 style="font-size:13px;margin:16px 0 0">Koreksi saldo (tercatat di audit log)</h3><div class="mz-modal-field"><label for="adj-amount">Nominal (+ tambah / − kurang)</label><input id="adj-amount" type="number" step="1" placeholder="-5000 atau 10000"></div><div class="mz-modal-field"><label for="adj-note">Catatan (opsional)</label><input id="adj-note" maxlength="200" placeholder="Tambahkan catatan jika diperlukan"></div>`,
       actions: [
-        { label: "Simpan koreksi", run: async () => { const amt = Number($("adj-amount").value), note = $("adj-note").value.trim(); if (!amt || !note) return toast("warning", "Isi nominal (≠0) dan catatan."); try { const nb = await A.adjustBalance(u.id, amt, note); toast("success", `Saldo dikoreksi. Saldo baru ${rupiah(nb)}.`); await A.refreshAfterAction(); userDetail(u.id); } catch (e) { toast("error", "Koreksi gagal: " + e.message); } } },
+        { label: "Simpan koreksi", run: async () => { const amt = Number($("adj-amount").value), note = $("adj-note").value.trim(); if (!amt) return toast("warning", "Isi nominal koreksi selain 0."); try { const nb = await A.adjustBalance(u.id, amt, note); toast("success", `Saldo dikoreksi. Saldo baru ${rupiah(nb)}.`); await A.refreshAfterAction(); userDetail(u.id); } catch (e) { toast("error", "Koreksi gagal: " + e.message); } } },
         { label: "Kirim reset password", cls: "secondary", run: async () => { try { await A.sendPasswordReset(u); toast("success", `Link reset password dikirim ke ${u.email}.`); } catch (e) { toast("error", "Gagal mengirim reset: " + e.message); } } },
         { label: u.blocked ? "Buka blokir" : "Blokir", cls: "secondary", run: async () => { await toggleBlock(u.id); closeModal(); } },
         { label: "Hapus akun", cls: "danger-btn", run: async () => { if (!confirm(`Hapus akun ${u.email}? Riwayat transaksi tetap disimpan untuk audit. Tindakan ini tidak bisa dibatalkan.`)) return; try { await A.deleteUser(u.id); closeModal(); toast("success", "Akun dihapus."); await A.refreshAfterAction(); } catch (e) { toast("error", "Gagal menghapus: " + e.message); } } },
