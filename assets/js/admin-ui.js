@@ -1,3 +1,4 @@
+/* MailZen admin.html — UI rendering & interaksi (data via AdminAPI). */
 (() => {
   const { rupiah, rupiahSigned, esc, toast, withLoading, fmtDateTime, initials, wibDate, CONFIG } = window.mz;
   const A = window.AdminAPI;
@@ -114,11 +115,9 @@
       const group = toggle.closest("[data-group]");
       const panel = group?.querySelector(".submission-stack");
       if (!group || !panel) return;
-      const isOpen = !panel.hidden;
-      panel.hidden = isOpen;
-      toggle.setAttribute("aria-expanded", String(!isOpen));
-      toggle.textContent = isOpen ? "Lihat Setoran" : "Tutup Setoran";
-      isOpen ? openGroups.delete(group.dataset.group) : openGroups.add(group.dataset.group);
+      const name = group.querySelector(".user-cell strong")?.textContent || "User";
+      const email = group.querySelector(".user-cell .muted")?.textContent || "";
+      openModal({ title: `Setoran ${name}`, sub: `${email} · daftar setoran user`, body: `<div class="submission-stack modal-submission-stack">${panel.innerHTML}</div>` });
       return;
     }
     const card = e.target.closest(".submission-card");
@@ -126,6 +125,20 @@
     const rv = e.target.closest("[data-review]"); if (rv) return reviewSelected(rv.dataset.review, [...card.querySelectorAll(".gmail-check:checked")].map((c) => c.value));
     const cp = e.target.closest("[data-copy-trx]"); if (cp) return copy(A.db.submissions.filter((s) => s.trx_code === cp.dataset.copyTrx).map((s) => s.email).join("\n"), "Semua email transaksi disalin");
     const dt = e.target.closest("[data-detail]"); if (dt) { e.preventDefault(); return subDetail(dt.dataset.detail); }
+  });
+  $("mz-modal-body").addEventListener("change", (e) => {
+    if (e.target.matches(".gmail-check")) e.target.checked ? selected.add(e.target.value) : selected.delete(e.target.value);
+  });
+  $("mz-modal-body").addEventListener("click", (e) => {
+    const card = e.target.closest(".submission-card");
+    const sel = e.target.closest("[data-select-trx]");
+    if (sel && card) { card.querySelectorAll(".gmail-check:not(:disabled)").forEach((c) => { c.checked = true; selected.add(c.value); }); return; }
+    const rv = e.target.closest("[data-review]");
+    if (rv && card) return reviewSelected(rv.dataset.review, [...card.querySelectorAll(".gmail-check:checked")].map((c) => c.value));
+    const cp = e.target.closest("[data-copy-trx]");
+    if (cp) return copy(A.db.submissions.filter((s) => s.trx_code === cp.dataset.copyTrx).map((s) => s.email).join("\n"), "Semua email transaksi disalin");
+    const dt = e.target.closest("[data-detail]");
+    if (dt) { e.preventDefault(); return subDetail(dt.dataset.detail); }
   });
   $("dep-tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-status]"); if (!t) return; depStatus = t.dataset.status; $("dep-tabs").querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === t)); renderDeposits(A.db); });
   $("dep-search").addEventListener("input", () => renderDeposits(A.db)); $("dep-date").addEventListener("change", () => renderDeposits(A.db));
@@ -169,7 +182,8 @@
   const renderStock = (db) => {
     const rows = db.stock || [];
     if (!$("stock-list")) return;
-    const markup = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
+    const stockLabels = { available: "Tersedia", generated: "Generated", submitted: "Submitted", rejected: "Ditolak", used: "Terpakai / Disetujui" };
+    const markup = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" || x.status === "submitted" ? "pending" : x.status === "used" ? "approved" : "rejected"}">${esc(stockLabels[x.status] || x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total. Gmail terpakai/disetujui dibersihkan otomatis setiap 00:00 WIB.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
     $("stock-list").innerHTML = markup;
     $("stock-modal-body").innerHTML = markup;
     $("stock-summary-count").textContent = `${rows.filter((x) => x.status === "available").length} tersedia · ${rows.length} total`;
