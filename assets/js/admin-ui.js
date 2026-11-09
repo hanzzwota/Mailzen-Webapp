@@ -158,6 +158,7 @@
   // ================= Stok Gmail =================
   const renderStock = (db) => {
     const rows = db.stock || [];
+    if (!$("stock-list")) return;
     $("stock-list").innerHTML = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
   };
   const saveStock = () => withLoading(document.querySelector('[data-act="stock-save"]'), "Menyimpan…", async () => {

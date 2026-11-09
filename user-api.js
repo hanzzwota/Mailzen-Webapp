@@ -44,7 +44,7 @@
   let seq = 0, applied = 0, inFlightRefresh = null, queued = false;
   const fetchAll = async () => {
     const uid = state.user.id;
-    const [profile, settings, ann, subs, wds] = await Promise.all([
+    const [profile, settings, ann, subs, wds, stock] = await Promise.all([
       request("profile", () => sb.from("profiles").select("*").eq("id", uid).single(), { read: true }),
       request("settings", () => sb.from("system_settings").select("*").eq("id", 1).single(), { read: true }),
       request("announcements", () => sb.from("announcements").select("*").eq("is_active", true).order("sort_order"), { read: true }),
