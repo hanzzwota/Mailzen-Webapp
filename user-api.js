@@ -118,6 +118,11 @@
     await refreshAfterAction();
     return rows || [];
   };
+  const releaseGeneratedGmail = async (id) => {
+    const row = await request(`release-gmail:${id}`, () => sb.rpc("release_generated_gmail", { p_stock_id: id }));
+    await refreshAfterAction();
+    return row;
+  };
   const requestWithdrawal = async (amount) => {
     const res = await request("withdraw", () => sb.rpc("request_withdrawal", { p_amount: Math.round(amount) }));
     await refreshAfterAction();
@@ -194,5 +199,5 @@
     return true;
   };
 
-  window.UserAPI = { state, init, refresh, refreshInBackground, derived, submitEmails, generateGmails, requestWithdrawal, updateProfile, changePassword, uploadAvatar, removeAvatar, avatarUrl, logout };
+  window.UserAPI = { state, init, refresh, refreshInBackground, refreshAfterAction, derived, submitEmails, generateGmails, releaseGeneratedGmail, requestWithdrawal, updateProfile, changePassword, uploadAvatar, removeAvatar, avatarUrl, logout };
 })();

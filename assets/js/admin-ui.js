@@ -159,7 +159,10 @@
   const renderStock = (db) => {
     const rows = db.stock || [];
     if (!$("stock-list")) return;
-    $("stock-list").innerHTML = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
+    const markup = rows.length ? `<div class="gmail-items">${rows.slice(0, 500).map((x) => `<div class="gmail-item"><span>${esc(x.email)}</span><span class="badge ${x.status === "available" ? "approved" : x.status === "generated" ? "pending" : "rejected"}">${esc(x.status)}</span></div>`).join("")}</div><p class="stock-footnote">${rows.filter((x) => x.status === "available").length} Gmail tersedia dari ${rows.length} total.</p>` : empty("Belum ada stok Gmail", "Tambahkan stok resmi melalui form di atas.");
+    $("stock-list").innerHTML = markup;
+    $("stock-modal-body").innerHTML = markup;
+    $("stock-summary-count").textContent = `${rows.filter((x) => x.status === "available").length} tersedia · ${rows.length} total`;
   };
   const saveStock = () => withLoading(document.querySelector('[data-act="stock-save"]'), "Menyimpan…", async () => {
     const rows = $("stock-input").value.split(/\r?\n/).map((line) => ({ email: line.trim().toLowerCase() })).filter((x) => x.email);
@@ -167,6 +170,8 @@
     try { const count = await A.addGmailStock(rows); $("stock-input").value = ""; $("stock-status").textContent = `${count || rows.length} stok disimpan.`; toast("success", "Stok Gmail tersimpan."); await A.refreshAfterAction(); } catch (e) { toast("error", "Gagal menyimpan stok: " + e.message); }
   });
   $("stock-input")?.addEventListener("input", () => { $("stock-status").textContent = ""; });
+  $("stock-view")?.addEventListener("click", () => { $("stock-modal").classList.add("open"); $("stock-modal").setAttribute("aria-hidden", "false"); });
+  $("stock-modal")?.addEventListener("click", (e) => { if (e.target.id === "stock-modal" || e.target.closest("[data-close-stock]")) { $("stock-modal").classList.remove("open"); $("stock-modal").setAttribute("aria-hidden", "true"); } });
 
   // ================= Penarikan =================
   const renderWithdrawals = (db) => {

@@ -28,3 +28,7 @@
 .switch[aria-busy="true"]{opacity:.6}
 .mz-skel-row td{padding:10px}
 .card-head{flex-wrap:wrap;gap:10px}.card-head .action-row{flex-wrap:wrap}
+
+/* Gmail stock stays compact in settings and opens in a focused overlay. */
+.stock-summary-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #ffffff12}.stock-summary-actions .small-action{color:var(--blue)}.stock-modal-backdrop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,8,.78);backdrop-filter:blur(12px)}.stock-modal-backdrop.open{display:flex}.stock-modal{width:min(100%,620px);max-height:88vh;overflow:auto;border:1px solid #ffffff20;border-radius:23px;padding:20px;background:linear-gradient(145deg,#222b35,#10151b);box-shadow:0 28px 90px #000b}.stock-modal .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}.stock-modal h2{font:800 18px Manrope;margin:0 0 4px}.stock-modal p{margin:0;color:var(--muted);font-size:12px}.stock-modal .modal-close{border:1px solid #ffffff18;border-radius:10px;background:#ffffff0a;color:var(--soft);font-size:21px;line-height:1;padding:7px 11px}.stock-modal .gmail-items{max-height:55vh;overflow:auto;padding-right:3px}
+@media(max-width:640px){.stock-summary-actions{align-items:flex-start;flex-direction:column}.stock-summary-actions .small-action{width:100%}.stock-modal{padding:16px;border-radius:20px}.stock-modal .gmail-items{grid-template-columns:1fr}}

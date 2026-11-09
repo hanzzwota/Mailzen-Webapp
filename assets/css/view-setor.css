@@ -112,7 +112,7 @@
 #view-setor .list-action:hover{border-color:#8a96a3;box-shadow:0 5px 16px #0005}
 #view-setor .send:not(:disabled){opacity:1;cursor:pointer}
 @media(max-width:480px){#view-setor .generated-row{grid-template-columns:minmax(0,1fr) auto 22px;gap:5px}
-#view-setor .state-pill{display:none}
+#view-setor .state-pill{font-size:9px;padding:4px 6px}
 #view-setor .generated-email{font-size:12px}
 #view-setor .generated-total{font-size:11px}
 #view-setor .generated-list{max-height:320px}}
@@ -136,3 +136,5 @@ button:focus:not(:focus-visible) { outline: none; }
 #view-setor .generated-row > div{min-width:0}
 #view-setor .pw-copyline{justify-content:flex-start;margin-top:5px}
 #view-setor .pw-copyline code{font-size:10px;color:#c9b47e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#view-setor .copy-one svg,#view-setor .delete-row svg{width:17px;height:17px;display:block}#view-setor .copy-one{border:1px solid transparent;border-radius:8px;background:transparent;color:#b9c8d6;padding:0;cursor:pointer}#view-setor .copy-one:hover{border-color:#ffffff25;background:#ffffff0d;color:#e8eef4}#view-setor .state-pill.unregist{background:#42272a;border-color:#875057;color:#f1a8ad}#view-setor .delete-placeholder{display:block;width:28px;height:29px}

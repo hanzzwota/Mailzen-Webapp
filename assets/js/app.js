@@ -9,6 +9,8 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     spin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   };
 
   // ================= Shared original dashboard navigation =================
@@ -116,11 +118,17 @@
   const pwRouteLabel = (s) => s.requiredPassword ? `Jalur Pw (PW wajib: ${s.requiredPassword})` : "Jalur Pw (Password wajib belum dikonfigurasi)";
   const renderGenerated = () => {
     const rows = API.state.generatedGmails || [], password = settings().requiredPassword;
+    const submissionByEmail = new Map((API.state.submissions || []).map((s) => [s.email.toLowerCase(), s]));
     $("required-password").textContent = password || "Belum dikonfigurasi"; $("required-password-inline").textContent = password || "Belum dikonfigurasi";
     $("generate-intro").hidden = !!rows.length; $("generated-card").hidden = !rows.length;
     $("generated-count").textContent = rows.length;
     $("unsubmitted-total").textContent = rows.filter((r) => r.status === "generated").length;
-    $("generated-list").innerHTML = rows.map((r) => `<div class="generated-row"><button class="generated-email" type="button" data-copy-generated="${esc(r.email)}">${esc(r.email)}</button><span class="state-pill">${esc(r.status === "generated" ? "Belum Disetor" : r.status)}</span><button class="copy-one" type="button" data-copy-generated="${esc(r.email)}" aria-label="Salin ${esc(r.email)}">⧉</button></div>`).join("");
+    $("generated-list").innerHTML = rows.map((r) => {
+      const submission = submissionByEmail.get(String(r.email || "").toLowerCase());
+      const unregist = r.status === "submitted" && submission?.statusKey === "rejected" && /unregist/i.test(submission.reason || "");
+      const label = r.status === "generated" ? "Belum Disetor" : unregist ? "Unregist" : r.status;
+      return `<div class="generated-row"><button class="generated-email" type="button" data-copy-generated="${esc(r.email)}">${esc(r.email)}</button><span class="state-pill ${unregist ? "unregist" : ""}">${esc(label)}</span><button class="copy-one" type="button" data-copy-generated="${esc(r.email)}" aria-label="Salin ${esc(r.email)}">${ICON.copy}</button><button class="delete-row" type="button" data-delete-generated="${esc(r.id)}" aria-label="Hapus ${esc(r.email)}">${ICON.trash}</button></div>`;
+    }).join("");
   };
   const parseEmails = () => [...new Set($("gmail-list").value.split(/[\r\n,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
   const updateSendState = () => {
@@ -139,7 +147,20 @@
   $("generate-submit").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengambil…", async () => { const raw = $("custom-qty").value, n = raw === "" ? generateQty : Number(raw); if (!Number.isInteger(n) || n < 1 || n > 50) return toast("warning", "Jumlah harus 1–50."); try { await API.generateGmails(n); $("generate-overlay").classList.remove("open"); renderGenerated(); toast("success", `${n} Gmail berhasil digenerate.`); } catch (err) { toast("error", "Generate Gmail gagal: " + err.message); } }));
   document.querySelectorAll("#view-setor [data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open"))); $("rules-overlay").addEventListener("click", (e) => { if (e.target.id === "rules-overlay") e.target.classList.remove("open"); }); $("generate-overlay").addEventListener("click", (e) => { if (e.target.id === "generate-overlay") e.target.classList.remove("open"); });
   const copyText = async (text, msg) => { if (!text) return; try { await navigator.clipboard.writeText(text); toast("success", msg); } catch { toast("error", "Gagal menyalin."); } };
-  $("copy-password").addEventListener("click", () => copyText(settings().requiredPassword, "Password disalin.")); $("generated-list").addEventListener("click", (e) => { const b = e.target.closest("[data-copy-generated]"); if (b) copyText(b.dataset.copyGenerated, "Gmail disalin."); }); $("copy-all").addEventListener("click", () => copyText((API.state.generatedGmails || []).map((x) => x.email).join("\n"), "Semua Gmail disalin.")); $("copy-unsubmitted").addEventListener("click", () => copyText((API.state.generatedGmails || []).filter((x) => x.status === "generated").map((x) => x.email).join("\n"), "Gmail belum disetor disalin."));
+  $("copy-password").addEventListener("click", () => copyText(settings().requiredPassword, "Password disalin."));
+  $("generated-list").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-delete-generated]");
+    if (del) {
+      e.preventDefault(); e.stopPropagation();
+      if (!confirm("Hapus Gmail ini dari halaman user? Statusnya akan tetap dicatat di database; hanya Gmail belum disetor/Unregist yang kembali ke stok.")) return;
+      return withLoading(del, "", async () => {
+        try { await API.releaseGeneratedGmail(del.dataset.deleteGenerated); toast("success", "Gmail dibersihkan dari halaman user dan statusnya tersimpan."); }
+        catch (err) { toast("error", "Gagal menghapus Gmail: " + err.message); }
+      });
+    }
+    const b = e.target.closest("[data-copy-generated]"); if (b) copyText(b.dataset.copyGenerated, "Gmail disalin.");
+  });
+  $("copy-all").addEventListener("click", () => copyText((API.state.generatedGmails || []).map((x) => x.email).join("\n"), "Semua Gmail disalin.")); $("copy-unsubmitted").addEventListener("click", () => copyText((API.state.generatedGmails || []).filter((x) => x.status === "generated").map((x) => x.email).join("\n"), "Gmail belum disetor disalin."));
   $("send-btn").addEventListener("click", (e) => withLoading(e.currentTarget, "Mengirim…", async () => { const emails = parseEmails(), bad = emails.filter((x) => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x)); if (route_ !== "PW") return toast("error", `Setoran hanya dapat dikirim melalui ${pwRouteLabel(settings())}.`); if (bad.length) return toast("error", "Format email tidak valid: " + bad.slice(0, 3).join(", ")); try { const res = await API.submitEmails(emails, route_); $("gmail-list").value = ""; toast("success", `${res.count} email terkirim (${res.trx_code}). Menunggu pemeriksaan admin.`); } catch (err) { toast("error", "Gagal mengirim setoran: " + err.message); } }).finally(updateSendState));
 
   // ================= Riwayat =================
