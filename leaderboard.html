@@ -661,7 +661,7 @@ render();
     if (failed) throw failed.error;
     const production = Object.fromEntries(periods.map((period, index) => [period, results[index].data || []]));
     const own = await window.mz.sb.from('email_submissions').select('id,status,reward').eq('user_id', uid).eq('status', 'approved').limit(1000);
-    const profileWithStats = { ...(profile || {}), email: profile?.email || auth.user.email || 'user@mailzen.local', approved: own.data?.length || 0, balance: (own.data || []).reduce((sum, row) => sum + Number(row.reward || 0), 0) };
+    const profileWithStats = { ...(profile || {}), full_name: profile?.full_name || auth.user.user_metadata?.full_name || '', email: profile?.email || auth.user.email || 'user@mailzen.local', approved: own.data?.length || 0, balance: (own.data || []).reduce((sum, row) => sum + Number(row.reward || 0), 0) };
     setLeaderboardData(production, uid, profileWithStats);
   } catch (error) {
     console.error('[leaderboard] gagal memuat data produksi:', error);
