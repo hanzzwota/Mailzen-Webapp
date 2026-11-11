@@ -110,7 +110,7 @@ button{cursor:pointer}
 }
 .my-left{display:flex;align-items:center;gap:12px;min-width:0}
 .my-avatar{
-  width:44px;height:44px;flex-shrink:0;border-radius:50%;
+  width:54px;height:54px;flex-shrink:0;border-radius:50%;
   display:grid;place-items:center;
   background:radial-gradient(circle at 30% 25%,#333,#171717 68%);
   border:1px solid #484848;color:#e5e5e5;
@@ -120,16 +120,16 @@ button{cursor:pointer}
 .my-avatar.has-photo{padding:0}
 .my-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 .my-rank{
-  width:39px;height:39px;flex-shrink:0;border-radius:11px;
+  width:44px;height:44px;flex-shrink:0;border-radius:11px;
   display:grid;place-items:center;background:#252525;
   border:1px solid var(--border2);font:700 16px var(--heading);
 }
-.my-label{font-size:9px;color:#888;margin-bottom:4px;letter-spacing:.5px}
-.my-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.my-sub{font-size:9px;color:#777;margin-top:3px}
+.my-label{font-size:10px;color:#888;margin-bottom:4px;letter-spacing:.5px}
+.my-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-sub{font-size:11px;color:#777;margin-top:3px}
 .my-score{text-align:right;flex-shrink:0}
-.my-score-label{font-size:9px;color:#888;margin-bottom:5px}
-.my-score-value{font:700 17px var(--heading);color:#eee}
+.my-score-label{font-size:10px;color:#888;margin-bottom:5px}
+.my-score-value{font:700 19px var(--heading);color:#eee}
 
 /* PODIUM */
 .podium-section{
@@ -141,8 +141,8 @@ button{cursor:pointer}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;max-width:570px;margin:auto}
 .person{flex:1;max-width:165px;min-width:0;text-align:center}
 .person.first{transform:translateY(-17px)}
-.avatar-wrap{width:59px;height:59px;position:relative;margin:0 auto 11px}
-.first .avatar-wrap{width:79px;height:79px}
+.avatar-wrap{width:70px;height:70px;position:relative;margin:0 auto 11px}
+.first .avatar-wrap{width:92px;height:92px}
 .avatar{
   width:100%;height:100%;border-radius:50%;object-fit:cover;
   display:grid;place-items:center;
@@ -164,10 +164,10 @@ button{cursor:pointer}
 .first .medal{background:var(--gold);color:#302719}
 .second .medal{background:#bbb;color:#222}
 .third .medal{background:#9c7559;color:white}
-.person-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.first .person-name{color:var(--gold);font-size:14px}
-.person-count{font:700 17px var(--heading);margin-top:5px}
-.person-caption{font-size:9px;color:#777;margin-top:3px}
+.person-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.first .person-name{color:var(--gold);font-size:15px}
+.person-count{font:700 19px var(--heading);margin-top:5px}
+.person-caption{font-size:10px;color:#777;margin-top:3px}
 .podium-base{
   height:90px;margin-top:15px;border:1px solid var(--border);
   border-bottom:0;border-radius:11px 11px 0 0;
@@ -197,24 +197,24 @@ button{cursor:pointer}
 .search input::placeholder{color:#666}
 .ranking-card{border:1px solid var(--border);border-radius:17px;overflow:hidden;background:#111}
 .list-header,.rank-row{
-  display:grid;grid-template-columns:60px minmax(0,1fr) 155px 150px;
+  display:grid;grid-template-columns:60px minmax(0,1fr) 165px 165px;
   align-items:center;
 }
 .list-header{padding:14px 19px;border-bottom:1px solid var(--border);color:#666;font-size:9px;letter-spacing:1px;text-transform:uppercase}
 .list-header span:nth-child(n+3){text-align:right}
-.rank-row{padding:14px 19px;border-bottom:1px solid rgba(255,255,255,.045);transition:.2s;animation:fade .3s both}
+.rank-row{padding:17px 19px;border-bottom:1px solid rgba(255,255,255,.045);transition:.2s;animation:fade .3s both}
 .rank-row:last-child{border-bottom:0}
 .rank-row:hover{background:rgba(255,255,255,.035)}
 .rank-no{font:700 14px var(--heading);color:#888}
-.user-cell{display:flex;align-items:center;gap:10px;min-width:0}
-.user-avatar{width:37px;height:37px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#333,#171717 68%);color:#ddd;border:1px solid #414141;font:800 12px var(--heading)}
+.user-cell{display:flex;align-items:center;gap:13px;min-width:0}
+.user-avatar{width:48px;height:48px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#333,#171717 68%);color:#ddd;border:1px solid #414141;font:800 12px var(--heading)}
 .user-info{min-width:0}
-.user-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-tag{font-size:9px;color:#666;margin-top:3px}
 .you-badge{font-size:8px;color:#d7bd91;border:1px solid rgba(229,197,139,.2);border-radius:4px;padding:2px 5px;margin-left:5px}
-.count-cell{text-align:right;font-size:11px;color:#aaa;font-weight:600}
+.count-cell{text-align:right;font-size:13px;color:#aaa;font-weight:600}
 .balance-cell{text-align:right}
-.balance-value{font:700 14px var(--heading)}
+.balance-value{font:700 16px var(--heading)}
 .balance-caption{font-size:8px;color:#666;margin-top:3px;letter-spacing:.5px}
 .empty{display:none;text-align:center;padding:38px 15px;color:#777;font-size:11px}
 .footer{text-align:center;color:#555;font-size:9px;line-height:1.8;margin-top:30px}
@@ -232,17 +232,17 @@ button{cursor:pointer}
   .stat-note{font-size:8px}
   .stat-icon{width:26px;height:26px}
   .my-position{padding:14px;gap:8px}
-  .my-avatar{width:38px;height:38px;font-size:13px}
+  .my-avatar{width:46px;height:46px;font-size:16px}
   .my-rank{width:34px;height:34px;font-size:14px}
-  .my-name{font-size:11px}
-  .my-score-value{font-size:14px}
+  .my-name{font-size:12px}
+  .my-score-value{font-size:16px}
   .podium-section{padding:23px 10px 0}
   .podium{gap:6px}
-  .avatar-wrap{width:51px;height:51px}
-  .first .avatar-wrap{width:69px;height:69px}
-  .person-name{font-size:10px}
-  .first .person-name{font-size:12px}
-  .person-count{font-size:14px}
+  .avatar-wrap{width:59px;height:59px}
+  .first .avatar-wrap{width:76px;height:76px}
+  .person-name{font-size:11px}
+  .first .person-name{font-size:13px}
+  .person-count{font-size:16px}
   .podium-base{height:75px}
   .first .podium-base{height:105px}
   .third .podium-base{height:59px}
@@ -251,19 +251,26 @@ button{cursor:pointer}
   .periods{width:100%;justify-content:space-between}
   .period-btn{flex:1;padding:9px 4px;font-size:9px}
   .search{width:100%}
-  .list-header,.rank-row{grid-template-columns:34px minmax(0,1fr) 85px 90px;padding-left:11px;padding-right:11px}
+  .list-header,.rank-row{grid-template-columns:34px minmax(0,1fr) 94px 104px;padding-left:11px;padding-right:11px}
   .list-header{font-size:8px}
-  .user-cell{gap:7px}
-  .user-avatar{width:31px;height:31px;border-radius:9px;font-size:10px}
-  .user-name{font-size:10px}
+  .user-cell{gap:9px}
+  .user-avatar{width:40px;height:40px;border-radius:11px;font-size:12px}
+  .user-name{font-size:11px}
   .user-tag{font-size:8px}
-  .count-cell{font-size:9px}
-  .balance-value{font-size:11px}
-  .balance-caption{font-size:7px}
+  .count-cell{font-size:10px}
+  .balance-value{font-size:12px}
+  .balance-caption{font-size:8px}
+}
+@media(max-width:430px){
+  .rank-row{min-height:76px}
+  .user-info{overflow:hidden}
+  .user-name{line-height:1.35}
+  .count-cell,.balance-value{font-variant-numeric:tabular-nums}
+  .list-header{letter-spacing:.35px}
 }
 @media(max-width:370px){
-  .list-header,.rank-row{grid-template-columns:27px minmax(0,1fr) 65px 75px;padding-left:8px;padding-right:8px}
-  .user-avatar{width:27px;height:27px;font-size:9px}
+  .list-header,.rank-row{grid-template-columns:25px minmax(0,1fr) 70px 82px;padding-left:7px;padding-right:7px}
+  .user-avatar{width:35px;height:35px;font-size:11px}
 }
 </style>
 </head>
