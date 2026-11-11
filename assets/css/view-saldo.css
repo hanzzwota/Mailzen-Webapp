@@ -13,7 +13,7 @@
 #view-saldo .logout{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#1a202a;color:#d9e0ea;font-weight:650;font-size:13px;cursor:pointer}
 #view-saldo .card{border:1px solid var(--line);border-radius:26px;background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 42%),var(--panel);box-shadow:0 18px 48px #0007,inset 0 1px 0 #ffffff0b;margin-bottom:18px;overflow:hidden}
 #view-saldo .balance{padding:25px 25px 23px;position:relative;background:radial-gradient(ellipse at 90% 0%,rgba(76,108,153,.2),transparent 48%),linear-gradient(145deg,#1a202a,#0d1118 68%);min-height:220px}
-#view-saldo .balance:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff0c;border-radius:50%;right:-110px;top:-170px;box-shadow:0 0 0 22px #ffffff04,0 0 0 48px #ffffff03}
+#view-saldo .balance:after{display:none}
 #view-saldo .eyebrow{font-size:11px;letter-spacing:2.6px;font-weight:750;color:#aeb8c7;text-transform:uppercase}
 #view-saldo .amount{font-size:clamp(36px,8vw,48px);font-weight:780;letter-spacing:-2px;margin:10px 0 23px}
 #view-saldo .balance-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
