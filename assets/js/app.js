@@ -29,7 +29,72 @@
   };
   const route = () => show((location.hash.replace(/^#\/?/, "") || "dashboard").split("?")[0]);
   window.addEventListener("hashchange", route);
+
   const go = (view) => { if (location.hash !== "#/" + view) location.hash = "#/" + view; else route(); };
+
+  // Liquid indicator: tap menu or press-and-drag horizontally to switch views.
+  (() => {
+    const nav = document.getElementById("app-navigation");
+    if (!nav) return;
+    const indicator = nav.querySelector(".nav-liquid-indicator");
+    const items = Array.from(nav.querySelectorAll(".nav-item"));
+    const order = items.map((item) => item.dataset.go);
+    let dragging = false, pointerId = null, startX = 0, currentIndex = 0, moved = false;
+    const clamp = (n) => Math.max(0, Math.min(items.length - 1, n));
+    const indexFromView = (view) => Math.max(0, order.indexOf(view));
+    const setIndex = (index, immediate = false) => {
+      currentIndex = clamp(index);
+      const pct = currentIndex * 100;
+      indicator.style.setProperty("--nav-index", `translateX(${pct}%)`);
+    };
+    // Use slot-relative translation; each slot is exactly one fifth of the nav.
+    const sync = () => {
+      const active = items.findIndex((item) => item.classList.contains("active"));
+      setIndex(active < 0 ? indexFromView((location.hash.replace(/^#\/?/, "") || "dashboard").split("?")[0]) : active);
+    };
+    const setDragPosition = (clientX) => {
+      const rect = nav.getBoundingClientRect();
+      const innerLeft = rect.left + 13;
+      const innerWidth = rect.width - 26;
+      const slot = innerWidth / items.length;
+      const idx = clamp(Math.floor((clientX - innerLeft) / slot));
+      currentIndex = idx;
+      indicator.style.setProperty("--nav-index", `translateX(${idx * 100}%)`);
+    };
+    nav.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (!event.target.closest(".nav-item")) return;
+      dragging = true; moved = false; pointerId = event.pointerId; startX = event.clientX;
+      nav.classList.add("is-dragging");
+      nav.setPointerCapture?.(pointerId);
+    });
+    nav.addEventListener("pointermove", (event) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      if (Math.abs(event.clientX - startX) > 7) moved = true;
+      if (moved) { event.preventDefault(); setDragPosition(event.clientX); }
+    });
+    const finish = (event) => {
+      if (!dragging || (event && event.pointerId !== pointerId)) return;
+      const wasMoved = moved;
+      dragging = false; pointerId = null; nav.classList.remove("is-dragging");
+      if (wasMoved) {
+        const view = order[currentIndex];
+        if (view) { closeService(); go(view); }
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 80);
+      } else sync();
+    };
+    let suppressClick = false;
+    nav.addEventListener("pointerup", finish);
+    nav.addEventListener("pointercancel", finish);
+    nav.addEventListener("lostpointercapture", finish);
+    nav.addEventListener("click", (event) => {
+      if (suppressClick) { event.preventDefault(); event.stopPropagation(); }
+    }, true);
+    window.addEventListener("resize", sync, { passive: true });
+    window.addEventListener("hashchange", () => window.requestAnimationFrame(sync));
+    sync();
+  })();
 
   // ================= Overlays (dashboard service sheet) =================
   const overlay = $("service-overlay");
